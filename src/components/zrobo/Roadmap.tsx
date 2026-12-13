@@ -11,9 +11,17 @@ interface RoadmapProps {
   chapterId: number;
   selectedLessonId?: string;
   onSelectLesson?: (id: string) => void;
+  lightTheme?: boolean;
+  accentHex?: string;
 }
 
-export function Roadmap({ chapterId, selectedLessonId, onSelectLesson }: RoadmapProps) {
+export function Roadmap({
+  chapterId,
+  selectedLessonId,
+  onSelectLesson,
+  lightTheme = false,
+  accentHex = "#2563EB",
+}: RoadmapProps) {
   const chapter = CURRICULUM.find((c) => c.id === chapterId) ?? CURRICULUM[0];
   const { isCompleted, isChapterComplete } = useProgress();
   const containerRef = useRef<HTMLOListElement>(null);
@@ -82,7 +90,11 @@ export function Roadmap({ chapterId, selectedLessonId, onSelectLesson }: Roadmap
               const leadsToActive =
                 (items[i]?.kind === "done" && items[i + 1]?.kind === "current") ||
                 (i === 0 && items[i]?.kind === "current");
-              const strokeColor = isCompletedSegment ? "#3B82F6" : "rgba(255, 255, 255, 0.08)";
+              const strokeColor = isCompletedSegment
+                ? accentHex
+                : lightTheme
+                  ? "rgba(15, 23, 42, 0.14)"
+                  : "rgba(255, 255, 255, 0.08)";
 
               const dy = end.y - start.y;
               // Smooth mechanical curve
@@ -98,7 +110,7 @@ export function Roadmap({ chapterId, selectedLessonId, onSelectLesson }: Roadmap
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     style={{
-                      opacity: isCompletedSegment ? 0.85 : 0.3,
+                      opacity: isCompletedSegment ? 0.85 : 0.45,
                     }}
                   />
                   {/* Active signal transmission only on the path leading to active target */}
@@ -106,7 +118,7 @@ export function Roadmap({ chapterId, selectedLessonId, onSelectLesson }: Roadmap
                     <path
                       d={d}
                       fill="none"
-                      stroke="#60A5FA"
+                      stroke={accentHex}
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeDasharray="4, 14"
@@ -133,12 +145,18 @@ export function Roadmap({ chapterId, selectedLessonId, onSelectLesson }: Roadmap
               index={i}
               isSelected={selectedLessonId === it.lesson.id}
               onSelect={onSelectLesson ? () => onSelectLesson(it.lesson.id) : undefined}
+              lightTheme={lightTheme}
+              accentHex={accentHex}
             />
           </li>
         ))}
 
         <li className="relative flex w-full justify-center pt-3 z-10">
-          <ChapterBossNode chapterId={chapter.id} complete={isChapterComplete(chapter.id)} />
+          <ChapterBossNode
+            chapterId={chapter.id}
+            complete={isChapterComplete(chapter.id)}
+            lightTheme={lightTheme}
+          />
         </li>
       </ol>
     </section>
@@ -151,12 +169,16 @@ function RoadmapNode({
   index,
   isSelected,
   onSelect,
+  lightTheme,
+  accentHex,
 }: {
   lesson: Lesson;
   kind: "done" | "current" | "locked";
   index: number;
   isSelected?: boolean;
   onSelect?: () => void;
+  lightTheme: boolean;
+  accentHex: string;
 }) {
   const navigate = useNavigate();
   const locked = kind === "locked";
@@ -245,24 +267,55 @@ function RoadmapNode({
         {/* Precision Node Hub Circle */}
         <span
           data-roadmap-node
-          className={`relative grid h-16 w-16 sm:h-18 sm:w-18 place-items-center rounded-full border transition-all duration-200 active:scale-[0.96] group-focus-visible:ring-2 group-focus-visible:ring-cyan-400 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#030610] ${
-            locked
-              ? "border-slate-800 bg-[#0A0F1A] text-slate-600 shadow-sm"
-              : active
-                ? "border-cyan-400 bg-gradient-to-b from-cyan-950/80 to-[#0A1226] text-cyan-200 shadow-[0_0_25px_rgba(0,240,255,0.5)]"
-                : isSelected
-                  ? "border-cyan-400 bg-[#0E172E] text-white shadow-[0_0_16px_rgba(0,240,255,0.35)]"
-                  : "border-slate-700/80 bg-[#080D1A] text-slate-300 hover:border-cyan-500/50 hover:bg-[#0D152A]"
+          style={
+            !locked && (active || isSelected)
+              ? {
+                  borderColor: accentHex,
+                  boxShadow: lightTheme
+                    ? `0 8px 24px ${accentHex}33`
+                    : `0 0 24px ${accentHex}66`,
+                }
+              : undefined
+          }
+          className={`relative grid h-16 w-16 sm:h-18 sm:w-18 place-items-center rounded-full border transition-all duration-200 active:scale-[0.96] group-focus-visible:ring-2 group-focus-visible:ring-cyan-400 ${
+            lightTheme
+              ? locked
+                ? "border-slate-200 bg-slate-100 text-slate-400 shadow-sm"
+                : active
+                  ? "bg-white text-slate-900 shadow-lg"
+                  : isSelected
+                    ? "bg-white text-slate-900 shadow-md"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 shadow-sm"
+              : locked
+                ? "border-slate-800 bg-[#0A0F1A] text-slate-600 shadow-sm"
+                : active
+                  ? "border-cyan-400 bg-gradient-to-b from-cyan-950/80 to-[#0A1226] text-cyan-200"
+                  : isSelected
+                    ? "border-cyan-400 bg-[#0E172E] text-white"
+                    : "border-slate-700/80 bg-[#080D1A] text-slate-300 hover:border-cyan-500/50 hover:bg-[#0D152A]"
           }`}
         >
           {locked ? (
-            <Lock className="h-5 w-5 text-slate-600 transition-colors group-hover:text-slate-500" />
+            <Lock
+              className={`h-5 w-5 transition-colors ${
+                lightTheme ? "text-slate-400" : "text-slate-600 group-hover:text-slate-500"
+              }`}
+            />
           ) : active ? (
             <Link
               to="/lesson/$lessonId"
               params={{ lessonId: lesson.id }}
               title={`Play Lesson ${lesson.id}: ${lesson.title}`}
-              className="grid place-items-center h-10 w-10 rounded-full bg-cyan-500/30 border-2 border-cyan-400 text-cyan-200 hover:bg-cyan-400 hover:text-[#030610] hover:scale-120 transition-all duration-200 shadow-[0_0_22px_rgba(0,240,255,0.85)] group-hover:scale-110 cursor-pointer animate-pulse"
+              style={{
+                backgroundColor: lightTheme ? accentHex : undefined,
+                borderColor: accentHex,
+                boxShadow: `0 0 18px ${accentHex}88`,
+              }}
+              className={`grid place-items-center h-10 w-10 rounded-full border-2 hover:scale-115 transition-all duration-200 cursor-pointer animate-pulse ${
+                lightTheme
+                  ? "text-white"
+                  : "bg-cyan-500/30 text-cyan-200 hover:bg-cyan-400 hover:text-[#030610]"
+              }`}
               onClick={(e) => e.stopPropagation()}
             >
               <Play className="h-5 w-5 fill-current ml-0.5" />
@@ -272,7 +325,11 @@ function RoadmapNode({
               to="/lesson/$lessonId"
               params={{ lessonId: lesson.id }}
               title={`Review Lesson ${lesson.id}: ${lesson.title}`}
-              className="grid place-items-center h-9 w-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500 hover:text-black hover:scale-115 transition-all duration-200 shadow-md cursor-pointer"
+              className={`grid place-items-center h-9 w-9 rounded-full border transition-all duration-200 shadow-sm cursor-pointer ${
+                lightTheme
+                  ? "bg-emerald-50 border-emerald-400 text-emerald-600 hover:bg-emerald-500 hover:text-white"
+                  : "bg-emerald-500/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500 hover:text-black"
+              }`}
               onClick={(e) => e.stopPropagation()}
             >
               <Check className="h-4 w-4" strokeWidth={3} />
@@ -282,7 +339,11 @@ function RoadmapNode({
               to="/lesson/$lessonId"
               params={{ lessonId: lesson.id }}
               title={`Open Lesson ${lesson.id}: ${lesson.title}`}
-              className="grid place-items-center h-8 w-8 rounded-full bg-slate-800/80 text-slate-400 hover:text-cyan-300 hover:bg-cyan-950/80 hover:scale-110 transition-all duration-200 cursor-pointer"
+              className={`grid place-items-center h-8 w-8 rounded-full transition-all duration-200 cursor-pointer ${
+                lightTheme
+                  ? "bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-600"
+                  : "bg-slate-800/80 text-slate-400 hover:text-cyan-300 hover:bg-cyan-950/80"
+              }`}
               onClick={(e) => e.stopPropagation()}
             >
               <BookOpen className="h-4 w-4" />
@@ -292,13 +353,21 @@ function RoadmapNode({
           {/* Node Step Index Pip */}
           <span
             className={`absolute -bottom-1.5 rounded-full px-1.5 py-0.2 border text-[9px] font-mono font-bold uppercase transition-colors ${
-              locked
-                ? "border-slate-800 bg-[#0B0F17] text-slate-600"
-                : active
-                  ? "border-blue-400 bg-[#070D19] text-blue-300"
-                  : completed
-                    ? "border-emerald-500/40 bg-[#081210] text-emerald-400"
-                    : "border-slate-700 bg-[#0D121B] text-slate-400"
+              lightTheme
+                ? locked
+                  ? "border-slate-200 bg-slate-100 text-slate-400"
+                  : active
+                    ? "border-blue-300 bg-blue-50 text-blue-700"
+                    : completed
+                      ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                      : "border-slate-200 bg-white text-slate-600"
+                : locked
+                  ? "border-slate-800 bg-[#0B0F17] text-slate-600"
+                  : active
+                    ? "border-blue-400 bg-[#070D19] text-blue-300"
+                    : completed
+                      ? "border-emerald-500/40 bg-[#081210] text-emerald-400"
+                      : "border-slate-700 bg-[#0D121B] text-slate-400"
             }`}
           >
             {index < 9 ? `0${index + 1}` : index + 1}
@@ -310,20 +379,35 @@ function RoadmapNode({
       <div className="mt-3 w-40 max-w-[12rem] text-center">
         <p
           className={`text-xs font-semibold tracking-tight transition-colors duration-200 line-clamp-2 ${
-            locked
-              ? "text-slate-600"
-              : active
-                ? "text-blue-300 font-bold"
-                : isSelected
-                  ? "text-white font-bold"
-                  : "text-slate-300 group-hover:text-white"
+            lightTheme
+              ? locked
+                ? "text-slate-400"
+                : active || isSelected
+                  ? "text-slate-900 font-bold"
+                  : "text-slate-700 group-hover:text-slate-950"
+              : locked
+                ? "text-slate-600"
+                : active
+                  ? "text-blue-300 font-bold"
+                  : isSelected
+                    ? "text-white font-bold"
+                    : "text-slate-300 group-hover:text-white"
           }`}
         >
           {lesson.title}
         </p>
 
         {active && (
-          <span className="mt-1 inline-flex items-center gap-1 font-mono text-[9px] font-bold text-cyan-400 uppercase tracking-widest bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.25)]">
+          <span
+            style={{
+              color: lightTheme ? accentHex : undefined,
+              borderColor: lightTheme ? `${accentHex}55` : undefined,
+              backgroundColor: lightTheme ? `${accentHex}12` : undefined,
+            }}
+            className={`mt-1 inline-flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${
+              lightTheme ? "" : "text-cyan-400 bg-cyan-950/60 border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.25)]"
+            }`}
+          >
             Active Target
           </span>
         )}
@@ -332,7 +416,15 @@ function RoadmapNode({
   );
 }
 
-function ChapterBossNode({ chapterId, complete }: { chapterId: number; complete: boolean }) {
+function ChapterBossNode({
+  chapterId,
+  complete,
+  lightTheme = false,
+}: {
+  chapterId: number;
+  complete: boolean;
+  lightTheme?: boolean;
+}) {
   return (
     <Link
       to="/quiz/$chapterId"
@@ -349,25 +441,33 @@ function ChapterBossNode({ chapterId, complete }: { chapterId: number; complete:
 
         <div
           data-roadmap-node
-          className={`grid h-18 w-18 sm:h-20 sm:w-20 place-items-center rounded-2xl border transition-all duration-200 group-focus-visible:ring-2 group-focus-visible:ring-amber-400 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#080B10] ${
-            complete
-              ? "border-amber-400/60 bg-gradient-to-b from-amber-950/40 to-[#121118] text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)]"
-              : "border-slate-800 bg-[#0E131C] text-slate-600 hover:border-slate-700"
+          className={`grid h-18 w-18 sm:h-20 sm:w-20 place-items-center rounded-2xl border transition-all duration-200 group-focus-visible:ring-2 group-focus-visible:ring-amber-400 ${
+            lightTheme
+              ? complete
+                ? "border-amber-400 bg-amber-50 text-amber-600 shadow-md"
+                : "border-slate-200 bg-white text-slate-400 hover:border-amber-300 shadow-sm"
+              : complete
+                ? "border-amber-400/60 bg-gradient-to-b from-amber-950/40 to-[#121118] text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)]"
+                : "border-slate-800 bg-[#0E131C] text-slate-600 hover:border-slate-700"
           }`}
         >
           {complete ? (
-            <Trophy className="h-8 w-8 text-amber-400 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" strokeWidth={2.2} />
+            <Trophy className="h-8 w-8 text-amber-500 drop-shadow-sm" strokeWidth={2.2} />
           ) : (
-            <Shield className="h-7 w-7 text-slate-600 group-hover:text-slate-500 transition-colors" />
+            <Shield className={`h-7 w-7 transition-colors ${lightTheme ? "text-slate-400 group-hover:text-amber-500" : "text-slate-600 group-hover:text-slate-500"}`} />
           )}
         </div>
 
         {/* Milestone badge */}
         <span
           className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.2 border text-[8px] font-mono font-bold uppercase whitespace-nowrap ${
-            complete
-              ? "border-amber-400/40 bg-amber-950/80 text-amber-300"
-              : "border-slate-800 bg-[#090D14] text-slate-600"
+            lightTheme
+              ? complete
+                ? "border-amber-300 bg-amber-50 text-amber-700"
+                : "border-slate-200 bg-white text-slate-500"
+              : complete
+                ? "border-amber-400/40 bg-amber-950/80 text-amber-300"
+                : "border-slate-800 bg-[#090D14] text-slate-600"
           }`}
         >
           {complete ? "Verified" : "Boss Gate"}
@@ -377,7 +477,13 @@ function ChapterBossNode({ chapterId, complete }: { chapterId: number; complete:
       <div className="mt-3 text-center">
         <span
           className={`text-xs font-bold uppercase tracking-wider transition-colors duration-200 ${
-            complete ? "text-amber-300" : "text-slate-500 group-hover:text-slate-400"
+            lightTheme
+              ? complete
+                ? "text-amber-600"
+                : "text-slate-600 group-hover:text-slate-900"
+              : complete
+                ? "text-amber-300"
+                : "text-slate-500 group-hover:text-slate-400"
           }`}
         >
           Chapter {chapterId} Assessment

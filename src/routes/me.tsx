@@ -40,6 +40,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useEffect, useState, useMemo } from "react";
 import { TiltCard } from "@/components/zrobo/TiltCard";
+import { UserTelemetrySection } from "@/components/zrobo/UserTelemetrySection";
 
 export const Route = createFileRoute("/me")({
   head: () => ({ meta: [{ title: "User Panel & Profile Telemetry — ZRobo" }] }),
@@ -713,6 +714,9 @@ function MePage() {
             </div>
           </div>
         </div>
+
+        {/* LIVE TELEMETRY, STREAK CHALLENGES, WEEKLY LINE GRAPH & FEATURE PIE CHART */}
+        <UserTelemetrySection />
 
         {/* DANGER ZONE / CURRICULUM PROGRESS RESET */}
         <div className="rounded-2xl border border-rose-500/30 bg-[#140b12]/70 p-6 backdrop-blur-xl shadow-lg mt-6">

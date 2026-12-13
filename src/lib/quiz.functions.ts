@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { CURRICULUM } from "@/data/curriculum";
+import { getServerEnv } from "./serverEnv";
 
 try {
   process.loadEnvFile?.();
@@ -226,15 +227,12 @@ function buildChapterContext(chapterId: number): string {
 export const generateChapterQuiz = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => InputSchema.parse(data))
   .handler(async ({ data }) => {
-    try {
-      process.loadEnvFile?.();
-    } catch {}
-
     const geminiApiKey =
-      process.env.GEMINI_API_KEY ||
+      (await getServerEnv("GEMINI_CIRCUIT_API_KEY")) ||
+      (await getServerEnv("GEMINI_API_KEY")) ||
       (typeof import.meta !== "undefined" && import.meta.env?.VITE_GEMINI_API_KEY) ||
-      "AIzaSyAuD16FZhcHDfIgEIo5K2fk8JBD6tJXge8";
-    const lovableApiKey = process.env.LOVABLE_API_KEY;
+      "";
+    const lovableApiKey = await getServerEnv("LOVABLE_API_KEY");
     const ch = CURRICULUM.find((c) => c.id === data.chapterId);
     if (!ch) return { questions: [], error: "Chapter not found." };
 

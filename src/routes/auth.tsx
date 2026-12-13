@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { sendAccountBoundEmail } from "@/lib/email.functions";
@@ -17,9 +17,11 @@ import {
   Check,
   AlertCircle,
   Settings,
+  Lightbulb,
 } from "lucide-react";
 import { toast } from "sonner";
 import zroboLogo from "@/assets/zrobo-logo.jpeg";
+import { triggerZRoboIntroAfterAuth } from "@/components/zrobo/ZRoboIntroPopup";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "User Authentication & Sign In — ZRobo" }] }),
@@ -42,6 +44,16 @@ function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  // Lamp State: defaults to ON for immediate accessibility, togglable with chain pull
+  const [isLightOn, setIsLightOn] = useState(true);
+  const [isTugging, setIsTugging] = useState(false);
+  const isLightOnRef = useRef(isLightOn);
+  isLightOnRef.current = isLightOn;
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const lampOriginRef = useRef<SVGCircleElement | null>(null);
+  const lampSvgRef = useRef<SVGSVGElement | null>(null);
+
   // Google Modal State - Strictly blank for every user
   const [showGoogleModal, setShowGoogleModal] = useState(false);
   const [googleName, setGoogleName] = useState("");
@@ -50,6 +62,22 @@ function AuthPage() {
 
   // Direct Supabase URL diagnostics
   const [showCloudInfo, setShowCloudInfo] = useState(false);
+
+  // Lamp toggle with pull-chain spring physics
+  const toggleLamp = () => {
+    setIsTugging(true);
+    setIsLightOn((prev) => !prev);
+    setTimeout(() => setIsTugging(false), 380);
+  };
+
+  // Interacting with the card automatically lights up the lamp
+  const ensureLightOn = () => {
+    if (!isLightOnRef.current) {
+      setIsTugging(true);
+      setIsLightOn(true);
+      setTimeout(() => setIsTugging(false), 380);
+    }
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -62,10 +90,103 @@ function AuthPage() {
     try {
       supabase.auth.getSession().then(({ data }) => {
         if (data?.session) navigate({ to: "/" });
-      }).catch(() => {});
+      }).catch(() => { });
     } catch {
       // offline safe
     }
+  }, []);
+
+  // Ambient Dust Particle Physics Loop (Canvas2D)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ANGLE = (40 * Math.PI) / 180;
+    const DIR = { x: Math.sin(ANGLE), y: Math.cos(ANGLE) };
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let head = { x: 0, y: 0 };
+    let scale = 1;
+
+    const updateDimensions = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (lampOriginRef.current && lampSvgRef.current) {
+        const o = lampOriginRef.current.getBoundingClientRect();
+        const svg = lampSvgRef.current.getBoundingClientRect();
+        head = { x: o.left + o.width / 2, y: o.top + o.height / 2 };
+        scale = svg.width / 400;
+      }
+    };
+
+    const parts = Array.from({ length: 90 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 0.6 + Math.random() * 1.5,
+      vx: (Math.random() - 0.5) * 0.18,
+      vy: -0.05 - Math.random() * 0.15,
+      ph: Math.random() * 6.28,
+      a: 0,
+    }));
+
+    const inCone = (p: { x: number; y: number }) => {
+      const dx = p.x - head.x;
+      const dy = p.y - head.y;
+      const along = (dx * DIR.x + dy * DIR.y) / (scale || 1);
+      const perp = Math.abs(dx * DIR.y - dy * DIR.x) / (scale || 1);
+      return along > 0 && along < 650 && perp < 36 + along * 0.28;
+    };
+
+    let animId: number;
+    let t = 0;
+
+    const render = () => {
+      t += 16;
+      ctx.clearRect(0, 0, W, H);
+      const on = isLightOnRef.current;
+
+      for (const p of parts) {
+        if (!reduceMotion) {
+          p.x += p.vx + Math.sin(t / 1800 + p.ph) * 0.15;
+          p.y += p.vy;
+          if (p.y < -5) {
+            p.y = H + 5;
+            p.x = Math.random() * W;
+          }
+          if (p.x < -5) p.x = W + 5;
+          else if (p.x > W + 5) p.x = -5;
+        }
+
+        const targetAlpha = !on ? 0 : inCone(p) ? 0.85 : 0.12;
+        p.a += (targetAlpha - p.a) * 0.05;
+        if (p.a < 0.01) continue;
+
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(0, 240, 255, ${p.a})`;
+        ctx.arc(p.x, p.y, p.r, 0, 6.283);
+        ctx.fill();
+      }
+
+      animId = requestAnimationFrame(render);
+    };
+
+    updateDimensions();
+    animId = requestAnimationFrame(render);
+
+    window.addEventListener("resize", updateDimensions);
+    return () => {
+      window.removeEventListener("resize", updateDimensions);
+      cancelAnimationFrame(animId);
+    };
   }, []);
 
   const submit = async (e: React.FormEvent) => {
@@ -106,8 +227,9 @@ function AuthPage() {
       // Dispatch account binding email notice
       try {
         void dispatchEmail({ data: { email: cleanEmail, name: formattedName } });
-      } catch {}
+      } catch { }
 
+      triggerZRoboIntroAfterAuth();
       navigate({ to: "/" });
     } catch {
       toast.error("Sign in failed");
@@ -144,8 +266,9 @@ function AuthPage() {
     // Dispatch account binding email notice
     try {
       void dispatchEmail({ data: { email: finalEmail, name: finalName } });
-    } catch {}
+    } catch { }
 
+    triggerZRoboIntroAfterAuth();
     navigate({ to: "/" });
   };
 
@@ -170,15 +293,70 @@ function AuthPage() {
     if (typeof window !== "undefined") {
       sessionStorage.setItem("zrobo:guest_session", "true");
       toast.info("Entering ZRobo OS in Guest Preview Mode.");
+      triggerZRoboIntroAfterAuth();
       navigate({ to: "/" });
     }
   };
 
   return (
-    <main className="relative min-h-screen w-full bg-[#030610] grid place-items-center p-4 selection:bg-cyan-500/30 selection:text-white">
-      {/* Abyssal Cyber Background */}
+    <main
+      className={`relative min-h-screen w-full overflow-x-hidden bg-[#02050D] selection:bg-cyan-500/30 selection:text-white transition-colors duration-700 ${isLightOn ? "lamp-on" : ""
+        }`}
+    >
+      {/* Inline styles for the Lamp physics & glow transitions */}
+      <style>{`
+        .lamp-metal {
+          stroke: #162E3B;
+          fill: none;
+          stroke-linecap: round;
+        }
+        .lamp-shade {
+          fill: #0c1c24;
+          stroke: #1d4350;
+          stroke-width: 2px;
+          transition: fill 0.6s ease, stroke 0.6s ease;
+        }
+        .lamp-bulb {
+          fill: #142a33;
+          transition: fill 0.5s ease, filter 0.5s ease;
+        }
+        .lamp-bead {
+          fill: #1d4350;
+          transition: fill 0.5s ease;
+        }
+        .lamp-cone {
+          opacity: 0;
+          transition: opacity 0.8s ease;
+        }
+
+        .lamp-on .lamp-cone {
+          opacity: 1;
+        }
+        .lamp-on .lamp-bulb {
+          fill: #d9fdff;
+          filter: drop-shadow(0 0 16px #00F0FF) drop-shadow(0 0 36px #00F0FF);
+        }
+        .lamp-on .lamp-shade {
+          fill: #0e2933;
+          stroke: #00F0FF;
+        }
+        .lamp-on .lamp-bead {
+          fill: #00F0FF;
+        }
+
+        @keyframes lampTug {
+          0% { transform: translateY(0); }
+          40% { transform: translateY(14px); }
+          100% { transform: translateY(0); }
+        }
+        .lamp-chain-tug {
+          animation: lampTug 0.35s ease;
+        }
+      `}</style>
+
+      {/* Cyber Blueprint Grid Background */}
       <div
-        className="fixed inset-0 pointer-events-none opacity-25"
+        className="fixed inset-0 pointer-events-none opacity-20"
         style={{
           backgroundImage: `
             linear-gradient(to right, rgba(6, 182, 212, 0.08) 1px, transparent 1px),
@@ -188,47 +366,167 @@ function AuthPage() {
         }}
       />
 
+      {/* Ambient Radial Spotlight Glow */}
       <div
-        className="pointer-events-none fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[600px] rounded-full"
+        className={`fixed inset-0 pointer-events-none transition-opacity duration-1000 ${isLightOn ? "opacity-100" : "opacity-0"
+          }`}
         style={{
-          background: "radial-gradient(circle, rgba(0, 240, 255, 0.12) 0%, transparent 70%)",
-          filter: "blur(60px)",
+          background: "radial-gradient(900px circle at 35% 38%, rgba(0, 240, 255, 0.18), transparent 70%)",
         }}
       />
 
-      <div className="relative z-10 w-full max-w-md">
-        <div className="overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0A0E17]/95 p-7 backdrop-blur-xl shadow-[0_0_50px_rgba(6,182,212,0.18)]">
-          {/* Header */}
-          <div className="flex items-center gap-3.5 pb-5 border-b border-white/[0.08]">
-            <img
-              src={zroboLogo}
-              alt="ZRobo OS"
-              className="h-12 w-12 rounded-xl object-cover border border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.4)]"
-            />
+      {/* Dust Particles Canvas */}
+      <canvas
+        ref={canvasRef}
+        id="dustCanvas"
+        className="fixed inset-0 pointer-events-none z-10 w-full h-full"
+      />
+
+      {/* Main Stage Grid: Lamp on Left, ZRobo Auth Card on Right */}
+      <div className="relative z-20 mx-auto min-h-screen max-w-6xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:grid lg:grid-cols-[1.1fr_0.9fr] items-center justify-center gap-8 lg:gap-12">
+        {/* ==================================================================== */}
+        {/* LEFT COLUMN: INTERACTIVE DESK LAMP                                   */}
+        {/* ==================================================================== */}
+        <section className="flex flex-col items-center justify-center w-full max-w-md lg:max-w-none">
+          <button
+            type="button"
+            onClick={toggleLamp}
+            aria-pressed={isLightOn}
+            aria-label="Interactive Lamp. Click to toggle light on or off"
+            className="group relative cursor-pointer border-0 bg-transparent p-0 w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[500px] outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-2xl transition-transform active:scale-[0.99]"
+          >
+            <svg
+              ref={lampSvgRef}
+              viewBox="0 0 400 480"
+              className="w-full h-auto overflow-visible select-none drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="coneGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#5ff2f5" stopOpacity="0.65" />
+                  <stop offset="1" stopColor="#00F0FF" stopOpacity="0" />
+                </linearGradient>
+                <filter id="soft" x="-30%" y="-10%" width="160%" height="130%">
+                  <feGaussianBlur stdDeviation="9" />
+                </filter>
+              </defs>
+
+              {/* Base */}
+              <ellipse cx="150" cy="448" rx="86" ry="14" fill="#07151c" stroke="#162E3B" strokeWidth="2" />
+              <path d="M82 440 Q150 400 218 440" fill="#0a1e27" stroke="#162E3B" strokeWidth="2" />
+
+              {/* Articulated Arm Segments */}
+              <line className="lamp-metal" x1="150" y1="418" x2="120" y2="300" strokeWidth="8" />
+              <line className="lamp-metal" x1="120" y1="300" x2="190" y2="170" strokeWidth="8" />
+              <circle cx="120" cy="300" r="9" fill="#0c1c24" stroke="#1d4350" strokeWidth="2" />
+
+              {/* Lamp Head (Rotated toward the login card) */}
+              <g transform="translate(190 170) rotate(-40)">
+                {/* Light Cone Projector */}
+                <g className="lamp-cone" filter="url(#soft)">
+                  <polygon points="-36,6 36,6 190,600 -190,600" fill="url(#coneGrad)" />
+                </g>
+                <path className="lamp-shade" d="M-46 6 Q-46 -50 0 -56 Q46 -50 46 6 Z" />
+                <ellipse className="lamp-bulb" cx="0" cy="8" rx="30" ry="8" />
+                <circle cx="0" cy="-56" r="5" fill="#1d4350" />
+              </g>
+
+              {/* Lamp origin reference for particle calculations */}
+              <circle ref={lampOriginRef} id="lampOrigin" cx="190" cy="170" r="1" fill="none" />
+
+              {/* Pull Chain with Tug Animation */}
+              <g className={`chain ${isTugging ? "lamp-chain-tug" : ""}`} id="chain">
+                <line x1="164" y1="198" x2="164" y2="262" stroke="#255160" strokeWidth="2" strokeDasharray="3 3" />
+                <circle className="lamp-bead" cx="164" cy="268" r="7" />
+              </g>
+            </svg>
+          </button>
+
+          {/* Interactive Hint */}
+          <div className="mt-3 flex items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium transition-all duration-300 ${isLightOn
+                  ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 shadow-[0_0_12px_rgba(0,240,255,0.2)]"
+                  : "bg-slate-900/80 text-slate-400 border border-white/10"
+                }`}
+            >
+              <Lightbulb className={`h-3.5 w-3.5 ${isLightOn ? "text-cyan-400" : "text-slate-500"}`} />
+              <span>{isLightOn ? "Lamp Active • Click to dim room" : "Click lamp or card to illuminate"}</span>
+            </span>
+          </div>
+        </section>
+
+        {/* ==================================================================== */}
+        {/* RIGHT COLUMN: ZROBO AUTHENTICATION CARD                              */}
+        {/* ==================================================================== */}
+        <section
+          onFocus={ensureLightOn}
+          onClick={ensureLightOn}
+          className={`w-full max-w-md rounded-2xl border p-6 sm:p-7 backdrop-blur-2xl transition-all duration-700 ${isLightOn
+              ? "border-cyan-500/40 bg-[#070D1A]/95 shadow-[0_0_80px_rgba(0,240,255,0.16),0_30px_60px_rgba(0,0,0,0.6)]"
+              : "border-white/[0.08] bg-[#070D1A]/70 brightness-[0.38] saturate-[0.6] shadow-none"
+            }`}
+        >
+          {/* Header Brand */}
+          <div className="flex items-center gap-3.5 pb-4 border-b border-white/[0.08]">
+            <div className="relative shrink-0">
+              <img
+                src={zroboLogo}
+                alt="ZRobo OS"
+                className="h-10 w-auto rounded-xl object-contain bg-white px-2 py-1 border border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.4)]"
+              />
+              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#030610] animate-pulse" />
+            </div>
             <div>
-              <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase font-bold tracking-[0.2em] text-cyan-400">
+              <div className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase font-bold tracking-[0.2em] text-cyan-400">
                 <Shield className="h-3 w-3" />
                 User Authentication Gateway
               </div>
               <h1 className="text-xl font-bold text-white tracking-tight font-display">
-                {mode === "login" ? "Sign In to ZRobo OS" : "Create User Account"}
+                {mode === "login" ? "Welcome Back to ZRobo" : "Create Cadet Profile"}
               </h1>
             </div>
           </div>
 
-          <p className="mt-4 text-xs text-slate-300 leading-relaxed">
-            Sign in with your Google account or email credentials to access the robotics curriculum, 3D labs, and your personal User Panel.
+          {/* Mode Switcher Tabs (Sign In / Sign Up) */}
+          <div className="mt-4 grid grid-cols-2 p-1 gap-1 rounded-xl bg-black/40 border border-white/[0.08]">
+            <button
+              type="button"
+              onClick={() => setMode("login")}
+              className={`py-2 text-xs font-semibold rounded-lg transition-all duration-200 ${mode === "login"
+                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-[0_0_12px_rgba(0,240,255,0.2)] font-bold"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
+                }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("signup")}
+              className={`py-2 text-xs font-semibold rounded-lg transition-all duration-200 ${mode === "signup"
+                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-[0_0_12px_rgba(0,240,255,0.2)] font-bold"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
+                }`}
+            >
+              Sign Up
+            </button>
+          </div>
+
+          <p className="mt-3.5 text-xs text-slate-300 leading-relaxed">
+            {mode === "login"
+              ? "Sign in with your Google account or email credentials to access the robotics curriculum, 3D labs, and your personal User Panel."
+              : "Register your engineering cadet profile to track your robotics course progression, simulation scores, and certifications."}
           </p>
 
           {/* Primary Google Login Button */}
-          <div className="mt-5">
+          <div className="mt-4">
             <button
               onClick={() => setShowGoogleModal(true)}
               type="button"
-              className="group relative flex w-full items-center justify-center gap-3 rounded-xl border border-cyan-500/40 bg-gradient-to-r from-slate-900/95 via-slate-800/95 to-slate-900/95 py-3 text-sm font-semibold text-white shadow-[0_0_20px_rgba(6,182,212,0.15)] hover:border-cyan-400 hover:shadow-[0_0_25px_rgba(0,240,255,0.3)] transition-all"
+              className="group relative flex w-full items-center justify-center gap-3 rounded-xl border border-cyan-500/40 bg-gradient-to-r from-slate-900/95 via-slate-800/95 to-slate-900/95 py-2.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(6,182,212,0.15)] hover:border-cyan-400 hover:shadow-[0_0_25px_rgba(0,240,255,0.3)] transition-all"
             >
-              {/* Google colored G logo */}
-              <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24">
+              <svg className="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -250,12 +548,12 @@ function AuthPage() {
             </button>
           </div>
 
-          <div className="my-5 flex items-center gap-2 text-[10px] uppercase font-mono tracking-widest text-slate-500">
+          <div className="my-4 flex items-center gap-2 text-[10px] uppercase font-mono tracking-widest text-slate-500">
             <span className="h-px flex-1 bg-white/[0.08]" /> or continue with email <span className="h-px flex-1 bg-white/[0.08]" />
           </div>
 
           {/* Email / Password Form */}
-          <form onSubmit={submit} className="space-y-3.5">
+          <form onSubmit={submit} className="space-y-3">
             <label className="block">
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
                 User Email Address
@@ -301,7 +599,7 @@ function AuthPage() {
             <button
               type="submit"
               disabled={busy}
-              className="btn-neon-primary mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold disabled:opacity-50"
+              className="btn-neon-primary mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold disabled:opacity-50"
             >
               {mode === "login" ? (
                 <>
@@ -315,20 +613,8 @@ function AuthPage() {
             </button>
           </form>
 
-          {/* Toggle Login / Signup */}
-          <p className="mt-4 text-center text-xs text-slate-400">
-            {mode === "login" ? "Don't have an account yet?" : "Already registered?"}{" "}
-            <button
-              type="button"
-              onClick={() => setMode(mode === "login" ? "signup" : "login")}
-              className="font-bold text-cyan-400 hover:underline underline-offset-2 ml-1"
-            >
-              {mode === "login" ? "Register here" : "Sign in here"}
-            </button>
-          </p>
-
           {/* Guest Mode Entry */}
-          <div className="mt-5 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs">
+          <div className="mt-4 pt-3.5 border-t border-white/[0.08] flex items-center justify-between text-xs">
             <button
               type="button"
               onClick={continueAsGuest}
@@ -358,7 +644,7 @@ function AuthPage() {
               The template project URL (<code className="text-amber-300">yyijsjkbwpvtmonegunt.supabase.co</code>) is currently offline/unregistered. Local Google profile login is active and ready to use without requiring external cloud setup.
             </div>
           )}
-        </div>
+        </section>
       </div>
 
       {/* ==================================================================== */}
@@ -419,9 +705,8 @@ function AuthPage() {
                         key={i}
                         type="button"
                         onClick={() => setGoogleAvatar(av)}
-                        className={`h-8 w-8 rounded-lg overflow-hidden border ${
-                          googleAvatar === av ? "border-cyan-400 scale-105" : "border-white/10 opacity-60"
-                        }`}
+                        className={`h-8 w-8 rounded-lg overflow-hidden border ${googleAvatar === av ? "border-cyan-400 scale-105" : "border-white/10 opacity-60"
+                          }`}
                       >
                         <img src={av} alt="" className="h-full w-full object-cover" />
                       </button>

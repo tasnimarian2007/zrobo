@@ -17,6 +17,9 @@ export default defineConfig({
       fs: {
         deny: ["**/components.json"],
       },
+      watch: {
+        ignored: ["**/.tanstack/**", "**/dist/**", "**/.wrangler/**"],
+      },
     },
   },
 });

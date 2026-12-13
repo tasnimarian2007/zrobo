@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZRobo OS — Intro</title>
+<meta name="description" content="ZRobo OS boot intro — Robotics Engineering & Simulation">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+#zrobo-intro {
+  --zr-bg: #030610;
+  --zr-bg-2: #0A1226;
+  --zr-cyan: #00F0FF;
+  --zr-cyan-soft: #7FF4FF;
+  --zr-blue: #3B82F6;
+  --zr-text: #EAF6FF;
+  --zr-dim: #9FB6C9;
+  --zr-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --zr-sans: 'Space Grotesk', Inter, system-ui, -apple-system, sans-serif;
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  background: var(--zr-bg);
+  font-family: var(--zr-sans);
+  color: var(--zr-text);
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 1;
+}
+#zrobo-intro.zr-static { position: absolute; }
+.zr-layer { position: absolute; inset: 0; pointer-events: none; }
+.zr-bgbase {
+  background:
+    radial-gradient(1100px 700px at 50% 62%, #071026 0%, transparent 62%),
+    var(--zr-bg);
+}
+.zr-grid {
+  background-image:
+    linear-gradient(rgba(0,240,255,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,.055) 1px, transparent 1px);
+  background-size: 46px 46px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, #000 25%, transparent 78%);
+          mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, #000 25%, transparent 78%);
+  opacity: 0;
+}
+.zr-vignette {
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(0,0,6,.62) 100%);
+}
+.zr-ambient {
+  background: radial-gradient(420px 420px at 50% 46%, rgba(0,240,255,.13), transparent 68%);
+  opacity: 0;
+}
+.zr-scan {
+  position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(127,244,255,.85) 50%, transparent);
+  filter: drop-shadow(0 0 8px rgba(0,240,255,.8));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.zr-tear {
+  position: absolute; left: 0; width: 100%; height: 14px;
+  background: linear-gradient(180deg, transparent, rgba(0,240,255,.16) 40%, transparent);
+  border-top: 1px solid rgba(0,240,255,.35);
+  opacity: 0;
+}
+#zr-particles { position: absolute; inset: 0; }
+.zr-boot {
+  position: absolute;
+  top: clamp(20px, 5.5vh, 44px);
+  left: clamp(18px, 3.6vw, 48px);
+  max-width: min(600px, 82vw);
+  font-family: var(--zr-mono);
+  font-size: clamp(10.5px, 1.15vw, 14.5px);
+  line-height: 1.9;
+  letter-spacing: .02em;
+  color: var(--zr-dim);
+  opacity: 1;
+  will-change: transform, opacity, filter;
+}
+.zr-boot-head {
+  display: inline-block;
+  color: var(--zr-cyan-soft);
+  font-weight: 600;
+  text-shadow: 0 0 12px rgba(0,240,255,.55);
+  margin-bottom: .35em;
+}
+.zr-boot-line { opacity: 0; white-space: nowrap; overflow: hidden; }
+.zr-boot-line .zr-ok { color: var(--zr-cyan); text-shadow: 0 0 10px rgba(0,240,255,.6); }
+.zr-boot-line .zr-hi { color: var(--zr-text); }
+.zr-progress {
+  position: absolute;
+  bottom: clamp(26px, 6vh, 52px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(300px, 56vw);
+  opacity: 1;
+}
+.zr-progress-track {
+  height: 3px;
+  background: rgba(0,240,255,.13);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.zr-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #06B6D4, #00F0FF 70%, #7FF4FF);
+  box-shadow: 0 0 12px rgba(0,240,255,.75);
+  border-radius: 3px;
+}
+.zr-progress-label {
+  margin-top: 9px;
+  text-align: center;
+  font-family: var(--zr-mono);
+  font-size: 10.5px;
+  letter-spacing: .3em;
+  color: rgba(159,182,201,.75);
+}
+.zr-hero {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.9vh, 22px);
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.zr-logo-wrap { position: relative; width: clamp(128px, 24vh, 216px); }
+.zr-logo-glow {
+  position: absolute; inset: -46%;
+  background: radial-gradient(closest-side, rgba(0,240,255,.28), rgba(59,130,246,.12) 55%, transparent 75%);
+  opacity: 0;
+  filter: blur(6px);
+}
+#zr-logo-svg { position: relative; display: block; width: 100%; height: auto; }
+.zr-word {
+  font-family: var(--zr-sans);
+  font-weight: 700;
+  font-size: clamp(46px, 9.5vw, 96px);
+  letter-spacing: .16em;
+  text-indent: .16em;
+  line-height: 1;
+  color: var(--zr-text);
+  display: flex;
+}
+.zr-word span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(26px);
+  filter: blur(6px);
+  text-shadow:
+    0 0 18px rgba(0,240,255,.38),
+    0 0 46px rgba(0,240,255,.18);
+  will-change: opacity, transform, filter;
+}
+.zr-rule {
+  width: min(300px, 46vw);
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: center;
+  background: linear-gradient(90deg, transparent, #00F0FF 30%, #3B82F6 70%, transparent);
+  box-shadow: 0 0 14px rgba(0,240,255,.65);
+  border-radius: 2px;
+}
+.zr-tagline {
+  font-family: var(--zr-mono);
+  font-weight: 400;
+  font-size: clamp(9.5px, 1.5vw, 14px);
+  letter-spacing: .34em;
+  text-indent: .34em;
+  color: #8FD9E6;
+  opacity: 0;
+  white-space: nowrap;
+}
+.zr-tagline .zr-caret {
+  display: inline-block;
+  width: .62em;
+  height: 1.05em;
+  margin-left: .18em;
+  vertical-align: -0.18em;
+  background: var(--zr-cyan);
+  box-shadow: 0 0 10px rgba(0,240,255,.8);
+  opacity: 0;
+}
+.zr-ring {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border: 2px solid rgba(0,240,255,.55);
+  border-radius: 50%;
+  transform: translate(-50%,-50%) scale(.25);
+  opacity: 0;
+  filter: drop-shadow(0 0 14px rgba(0,240,255,.45));
+  pointer-events: none;
+}
+.zr-ring2 { border-color: rgba(59,130,246,.45); }
+.zr-flash {
+  background:
+    radial-gradient(circle at 50% 52%, rgba(210,251,255,.7) 0%, rgba(0,240,255,.16) 28%, transparent 55%);
+  opacity: 0;
+}
+.zr-veil { background: #020409; opacity: 0; }
+.zr-skip {
+  position: absolute;
+  right: clamp(16px, 2.6vw, 30px);
+  bottom: clamp(16px, 3.4vh, 28px);
+  z-index: 40;
+  font-family: var(--zr-mono);
+  font-size: 11px;
+  letter-spacing: .22em;
+  color: var(--zr-dim);
+  background: rgba(10,18,38,.66);
+  border: 1px solid rgba(0,240,255,.22);
+  padding: 9px 16px 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: color .25s, border-color .25s, box-shadow .25s, opacity .4s;
+  backdrop-filter: blur(6px);
+}
+.zr-skip:hover {
+  color: var(--zr-text);
+  border-color: rgba(0,240,255,.75);
+  box-shadow: 0 0 18px rgba(0,240,255,.28), inset 0 0 12px rgba(0,240,255,.08);
+}
+.zr-skip.zr-show { opacity: .85; pointer-events: auto; }
+.zr-sound {
+  position: absolute;
+  top: clamp(16px, 3vh, 26px);
+  right: clamp(16px, 2.6vw, 30px);
+  z-index: 40;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(10,18,38,.66);
+  border: 1px solid rgba(0,240,255,.22);
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--zr-dim);
+  opacity: .85;
+  transition: color .25s, border-color .25s;
+  backdrop-filter: blur(6px);
+}
+.zr-sound:hover { color: var(--zr-text); border-color: rgba(0,240,255,.75); }
+.zr-sound svg { width: 17px; height: 17px; }
+.zr-sound .zr-muted-x { display: none; }
+.zr-sound.zr-is-muted .zr-muted-x { display: block; }
+.zr-sound.zr-is-muted .zr-waves { display: none; }
+.zr-caption {
+  position: absolute;
+  left: clamp(16px, 2.6vw, 30px);
+  bottom: clamp(16px, 3.4vh, 28px);
+  font-family: var(--zr-mono);
+  font-size: 10px;
+  letter-spacing: .28em;
+  color: rgba(159,182,201,.4);
+}
+.zr-replay {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.zr-replay.zr-show { display: flex; }
+.zr-replay-btn {
+  font-family: var(--zr-mono);
+  font-size: 12px;
+  letter-spacing: .24em;
+  color: var(--zr-text);
+  background: rgba(10,18,38,.7);
+  border: 1px solid rgba(0,240,255,.35);
+  border-radius: 999px;
+  padding: 12px 26px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .zr-boot { font-size: 10px; line-height: 1.75; }
+  .zr-tagline { letter-spacing: .22em; }
+}
+html, body { margin: 0; padding: 0; height: 100%; background: #030610; overflow: hidden; }
+#zrobo-host { position: fixed; inset: 0; }
+</style>
+</head>
+<body>
+<div id="zrobo-host"></div>
+<script>
+(function (global) {
+  'use strict';
+
+  var DUR = 8.5;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function easeOutCubic(p) { return 1 - Math.pow(1 - p, 3); }
+  function easeInOutQuad(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+  function easeOutExpo(p) { return p >= 1 ? 1 : 1 - Math.pow(2, -10 * p); }
+  function easeOutBack(p) { var c = 1.70158; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+  function easeOutQuart(p) { return 1 - Math.pow(1 - p, 4); }
+
+  function Timeline() { this.cues = []; }
+  Timeline.prototype.add = function (s, d, fn, ease) {
+    this.cues.push({ s: s, d: Math.max(d, 0.0001), fn: fn, e: ease || easeOutCubic, last: -1 });
+    return this;
+  };
+  Timeline.prototype.seek = function (t, force) {
+    for (var i = 0; i < this.cues.length; i++) {
+      var c = this.cues[i];
+      var p, tl;
+      if (t <= c.s) { p = 0; tl = 0; }
+      else if (t >= c.s + c.d) { p = 1; tl = c.d; }
+      else { p = (t - c.s) / c.d; tl = t - c.s; }
+      if (force || Math.abs(p - c.last) > 0.00005 || (p === 0 && c.last === -1)) {
+        c.fn(c.e(p), tl);
+        c.last = p;
+      }
+    }
+  };
+
+  function SFX() {
+    this.ctx = null; this.master = null; this.noise = null;
+    this.enabled = true; this.userWantsSound = true; this.pos = 0; this.humNodes = null;
+  }
+  SFX.prototype.init = function () {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return true;
+    }
+    try {
+      var AC = global.AudioContext || global.webkitAudioContext;
+      if (!AC) return false;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.9;
+      this.master.connect(this.ctx.destination);
+      var len = this.ctx.sampleRate;
+      var buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.noise = buf;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return true;
+    } catch (e) { return false; }
+  };
+  SFX.prototype.isLive = function () {
+    return this.enabled && this.ctx && this.ctx.state === 'running';
+  };
+  SFX.prototype.jump = function (t) { this.pos = t; if (this.humNodes) { this.stopHum(); } };
+  SFX.prototype.stopHum = function () {
+    if (!this.humNodes) return;
+    var c = this.ctx, g = this.humNodes.g, os = this.humNodes.os;
+    try {
+      g.gain.cancelScheduledValues(c.currentTime);
+      g.gain.setValueAtTime(g.gain.value, c.currentTime);
+      g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.3);
+      os.forEach(function (o) { o.stop(c.currentTime + 0.35); });
+    } catch (e) {}
+    this.humNodes = null;
+  };
+  SFX.prototype._osc = function (type, freq, t0) {
+    var o = this.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t0); return o;
+  };
+  SFX.prototype._gain = function () { return this.ctx.createGain(); };
+  SFX.prototype.blip = function (freq, dur, gain, type) {
+    if (!this.isLive()) return;
+    var c = this.ctx, t0 = c.currentTime;
+    var o = this._osc(type || 'square', freq, t0);
+    var g = this._gain(), f = c.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = Math.min(freq * 4, 7000);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    o.connect(f); f.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  };
+  SFX.prototype.tick = function (freq, gain) {
+    if (!this.isLive()) return;
+    var c = this.ctx, t0 = c.currentTime;
+    var src = c.createBufferSource(); src.buffer = this.noise;
+    var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 7;
+    var g = this._gain();
+    g.gain.setValueAtTime(gain, t0);
+    g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.03);
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start(t0); src.stop(t0 + 0.05);
+  };
+  SFX.prototype.whoosh = function () {
+    if (!this.isLive()) return;
+    var c = this.ctx, t0 = c.currentTime;
+    var src = c.createBufferSource(); src.buffer = this.noise; src.loop = true;
+    var f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(220, t0);
+    f.frequency.exponentialRampToValueAtTime(2400, t0 + 0.42);
+    var g = this._gain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(0.30, t0 + 0.10);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.5);
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start(t0); src.stop(t0 + 0.55);
+  };
+  SFX.prototype.charge = function (dur) {
+    if (!this.isLive()) return;
+    var c = this.ctx, t0 = c.currentTime;
+    var o = this._osc('sawtooth', 72, t0);
+    o.frequency.exponentialRampToValueAtTime(640, t0 + dur);
+    var f = c.createBiquadFilter(); f.type = 'lowpass';
+    f.frequency.setValueAtTime(320, t0);
+    f.frequency.exponentialRampToValueAtTime(2600, t0 + dur);
+    var g = this._gain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(0.14, t0 + dur * 0.75);
+    g.gain.linearRampToValueAtTime(0.22, t0 + dur);
+    var lfo = this._osc('sine', 8.5, t0), lg = this._gain();
+    lg.gain.value = 0.05; lfo.connect(lg); lg.connect(g.gain);
+    o.connect(f); f.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+    lfo.start(t0); lfo.stop(t0 + dur + 0.05);
+  };
+  SFX.prototype.impact = function () {
+    if (!this.isLive()) return;
+    var c = this.ctx, t0 = c.currentTime;
+    var o = this._osc('sine', 150, t0);
+    o.frequency.exponentialRampToValueAtTime(40, t0 + 0.32);
+    var g = this._gain();
+    g.gain.setValueAtTime(0.5, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.5);
+    o.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + 0.55);
+    var src = c.createBufferSource(); src.buffer = this.noise;
+    var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 850;
+    var ng = this._gain();
+    ng.gain.setValueAtTime(0.3, t0);
+    ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
+    src.connect(f); f.connect(ng); ng.connect(this.master);
+    src.start(t0); src.stop(t0 + 0.25);
+    [1250, 1900].forEach(function (fr, i) {
+      var o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = fr;
+      var g2 = c.createGain();
+      g2.gain.setValueAtTime(0.09, t0 + 0.02 + i * 0.05);
+      g2.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.42);
+      o2.connect(g2); g2.connect(this.master);
+      o2.start(t0 + 0.02 + i * 0.05); o2.stop(t0 + 0.5);
+    }, this);
+  };
+  SFX.prototype.sparkle = function (freq, dt) {
+    if (!this.isLive()) return;
+    var c = this.ctx, t0 = c.currentTime + (dt || 0);
+    var o = this._osc('sine', freq, t0);
+    var g = this._gain();
+    g.gain.setValueAtTime(0.08, t0);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.14);
+    o.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + 0.2);
+  };
+  SFX.prototype.hum = function (dur) {
+    if (!this.isLive() || this.humNodes) return;
+    var c = this.ctx, t0 = c.currentTime;
+    var g = this._gain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(0.032, t0 + 0.6);
+    g.gain.setValueAtTime(0.032, t0 + dur - 0.4);
+    g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    var os = [108, 112.6, 216].map(function (fr, i) {
+      var o = this._osc('sine', fr, t0);
+      var og = this._gain(); og.gain.value = i === 2 ? 0.35 : 1;
+      o.connect(og); og.connect(g);
+      o.start(t0); o.stop(t0 + dur + 0.1);
+      return o;
+    }, this);
+    g.connect(this.master);
+    this.humNodes = { g: g, os: os, endsAt: t0 + dur };
+  };
+  SFX.prototype.swell = function (dur, freqs, gain) {
+    if (!this.isLive()) return;
+    var c = this.ctx, t0 = c.currentTime;
+    freqs = freqs || [220, 330.6, 552];
+    var g = this._gain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain || 0.045, t0 + 0.5);
+    g.gain.setValueAtTime(gain || 0.045, t0 + dur * 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+    freqs.forEach(function (fr) {
+      var o = this._osc('sine', fr, t0);
+      var og = this._gain(); og.gain.value = 0.6;
+      o.connect(og); og.connect(g);
+      o.start(t0); o.stop(t0 + dur + 0.1);
+    }, this);
+    g.connect(this.master);
+  };
+  SFX.prototype.setMuted = function (m) {
+    this.userWantsSound = !m;
+    this.enabled = !m;
+    if (this.master) this.master.gain.value = m ? 0 : 0.9;
+  };
+
+  var BOOT_LINES = [
+    { t: [0.55, 0.95], head: true,  seg: [{ c: 'zr-boot-head', x: 'ZROBO OS v2.0 — BOOT SEQUENCE INITIATED' }] },
+    { t: [0.92, 1.28], seg: [{ x: '> LOADING CURRICULUM MATRIX ..... ' }, { c: 'zr-hi', x: '18/18' }, { x: ' CHAPTERS' }] },
+    { t: [1.33, 1.70], seg: [{ x: '> COMPONENTS DB: SENSORS \u00B7 ACTUATORS ...... ' }, { c: 'zr-ok', x: 'OK' }] },
+    { t: [1.78, 2.15], seg: [{ x: '> MCU SUPPORT: ARDUINO UNO \u00B7 ESP32 ........ ' }, { c: 'zr-ok', x: 'OK' }] },
+    { t: [2.20, 2.52], seg: [{ x: '> CIRCUIT LAB ............................. ' }, { c: 'zr-ok', x: 'READY' }] },
+    { t: [2.58, 2.92], seg: [{ x: '> 3D DIGITAL TWIN STUDIO .................. ' }, { c: 'zr-ok', x: 'READY' }] },
+    { t: [2.98, 3.32], seg: [{ x: '> AI NEURAL CO-PILOT ...................... ' }, { c: 'zr-ok', x: 'ONLINE' }] }
+  ];
+  var WORD = 'ZROBO';
+  var TAGLINE = 'ROBOTICS ENGINEERING & SIMULATION';
+
+  function buildSoundCues(sfx, bootLines, word) {
+    var cues = [];
+    bootLines.forEach(function (L, i) {
+      var s = L.t[0], e = L.t[1];
+      cues.push({ t: s, fn: function () { sfx.blip(470 + i * 34, 0.06, 0.09); } });
+      cues.push({ t: e, fn: function () { sfx.blip(880 + i * 44, 0.05, 0.07, 'sine'); } });
+      var full = L.seg.map(function (sg) { return sg.x; }).join('');
+      var step = Math.max(1, Math.floor(full.length / 6));
+      for (var k = 0; k < full.length; k += step) {
+        cues.push({ t: s + (k / full.length) * (e - s), fn: function (ff) { return function () { sfx.tick(1400 + (ff % 5) * 130, 0.05); }; }(k) });
+      }
+    });
+    cues.push({ t: 3.42, fn: function () { sfx.whoosh(); } });
+    cues.push({ t: 3.75, fn: function () { sfx.charge(1.2); } });
+    cues.push({ t: 5.00, fn: function () { sfx.impact(); } });
+    cues.push({ t: 5.06, fn: function () { sfx.sparkle(1800, 0); } });
+    cues.push({ t: 5.16, fn: function () { sfx.sparkle(2280, 0); } });
+    cues.push({ t: 5.26, fn: function () { sfx.sparkle(2880, 0); } });
+    for (var i = 0; i < word.length; i++) {
+      cues.push({ t: 5.05 + i * 0.11 + 0.34, fn: function (ii) { return function () { sfx.blip(560 + ii * 88, 0.05, 0.07, 'sine'); }; }(i) });
+    }
+    cues.push({ t: 5.60, fn: function () { sfx.blip(880, 0.05, 0.06, 'sine'); } });
+    var tlLen = TAGLINE.length;
+    for (var k2 = 0; k2 < tlLen; k2 += 3) {
+      cues.push({ t: 6.15 + (k2 / tlLen) * 1.0, fn: function () { sfx.tick(1750, 0.028); } });
+    }
+    cues.push({ t: 7.15, fn: function () { sfx.swell(1.25, [220, 330.6, 552], 0.042); } });
+    cues.sort(function (a, b) { return a.t - b.t; });
+    return cues;
+  }
+
+  var Z_PATH = 'M 58 40 L 190 40 L 200 50 L 200 70 L 110 170 L 200 170 L 200 190 L 190 200 L 58 200 L 48 190 L 48 170 L 138 70 L 48 70 L 48 50 Z';
+  var TRACES = [
+    'M 64 50 H 104 L 112 58 H 130',
+    'M 148 60 H 166 L 174 52 H 188',
+    'M 140 84 L 86 138',
+    'M 178 184 H 140 L 132 192 H 98',
+    'M 60 176 H 82'
+  ];
+  var VIAS = [
+    [64, 50], [130, 58], [188, 52], [140, 84], [86, 138],
+    [178, 184], [98, 192], [60, 176]
+  ];
+
+  function buildLogoSVG() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.id = 'zr-logo-svg';
+    svg.setAttribute('viewBox', '0 0 240 240');
+    svg.setAttribute('aria-hidden', 'true');
+
+    function el(name, attrs, parent) {
+      var n = document.createElementNS(ns, name);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      (parent || svg).appendChild(n);
+      return n;
+    }
+    var defs = el('defs', {});
+    var lg = el('linearGradient', { id: 'zrZFill', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+    el('stop', { offset: '0', 'stop-color': '#10224A' }, lg);
+    el('stop', { offset: '1', 'stop-color': '#050C1D' }, lg);
+    var sg = el('linearGradient', { id: 'zrSweepG', x1: '0', y1: '0', x2: '1', y2: '0' }, defs);
+    el('stop', { offset: '0', 'stop-color': 'rgba(0,240,255,0)' }, sg);
+    el('stop', { offset: '0.5', 'stop-color': 'rgba(200,252,255,0.9)' }, sg);
+    el('stop', { offset: '1', 'stop-color': 'rgba(0,240,255,0)' }, sg);
+    var cp = el('clipPath', { id: 'zrZClip' }, defs);
+    el('path', { d: Z_PATH }, cp);
+
+    el('path', { d: Z_PATH, fill: '#0B2A4A', opacity: '0', transform: 'translate(-7,-7)', class: 'zr-extrude2' });
+    el('path', { d: Z_PATH, fill: '#0E3A63', opacity: '0', transform: 'translate(-3.5,-3.5)', class: 'zr-extrude1' });
+
+    var z = el('path', {
+      d: Z_PATH, fill: 'url(#zrZFill)', 'fill-opacity': '0',
+      stroke: '#00F0FF', 'stroke-width': '2.4', 'stroke-linejoin': 'round',
+      'pathLength': '1000', 'stroke-dasharray': '1000', 'stroke-dashoffset': '1000',
+      id: 'zrZMain'
+    });
+    z.style.filter = 'drop-shadow(0 0 9px rgba(0,240,255,.65)) drop-shadow(0 0 26px rgba(0,240,255,.28))';
+
+    TRACES.forEach(function (d, i) {
+      var p = el('path', {
+        d: d, fill: 'none', stroke: '#7FF4FF', 'stroke-width': '2',
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        'pathLength': '1000', 'stroke-dasharray': '1000', 'stroke-dashoffset': '1000',
+        class: 'zr-trace', 'data-i': i
+      });
+      p.style.filter = 'drop-shadow(0 0 5px rgba(0,240,255,.8))';
+    });
+    VIAS.forEach(function (v, i) {
+      var c = el('circle', { cx: v[0], cy: v[1], r: '3.2', fill: '#BFF6FF', class: 'zr-via', 'data-i': i });
+      c.style.filter = 'drop-shadow(0 0 7px rgba(0,240,255,.95))';
+      c.style.transformOrigin = v[0] + 'px ' + v[1] + 'px';
+    });
+    var sweepG = el('g', { 'clip-path': 'url(#zrZClip)' });
+    var sweep = el('rect', { x: '-90', y: '-10', width: '85', height: '260', fill: 'url(#zrSweepG)', class: 'zr-sweep' }, sweepG);
+    sweep.style.mixBlendMode = 'screen';
+    sweep.style.opacity = '0';
+    return svg;
+  }
+
+  function createIntro(root, opts) {
+    opts = opts || {};
+    var mode = opts.mode || 'embed';
+    var cfg = {
+      once: opts.once !== undefined ? opts.once : false,
+      word: opts.word || WORD,
+      tagline: opts.tagline || TAGLINE,
+      boot: opts.boot || BOOT_LINES,
+      skip: opts.skip !== undefined ? opts.skip : true,
+      onComplete: opts.onComplete || null,
+      sound: opts.sound !== undefined ? opts.sound : true
+    };
+
+    var host = document.createElement('div');
+    host.id = 'zrobo-intro';
+    if (mode === 'standalone') host.classList.add('zr-static');
+    host.innerHTML =
+      '<div class="zr-layer zr-bgbase"></div>' +
+      '<div class="zr-layer zr-grid"></div>' +
+      '<canvas id="zr-particles" class="zr-layer"></canvas>' +
+      '<div class="zr-layer zr-ambient"></div>' +
+      '<div class="zr-scan"></div>' +
+      '<div class="zr-tear" style="top:0"></div>' +
+      '<div class="zr-tear" style="top:0"></div>' +
+      '<div class="zr-boot"></div>' +
+      '<div class="zr-progress"><div class="zr-progress-track"><div class="zr-progress-fill"></div></div><div class="zr-progress-label">LOADING 0%</div></div>' +
+      '<div class="zr-hero">' +
+        '<div class="zr-logo-wrap"><div class="zr-logo-glow"></div></div>' +
+        '<div class="zr-word"></div>' +
+        '<div class="zr-rule"></div>' +
+        '<div class="zr-tagline"><span class="zr-txt"></span><span class="zr-caret"></span></div>' +
+      '</div>' +
+      '<div class="zr-ring" style="left:50%;top:46%"></div>' +
+      '<div class="zr-ring zr-ring2" style="left:50%;top:46%"></div>' +
+      '<div class="zr-layer zr-flash"></div>' +
+      '<div class="zr-layer zr-vignette"></div>' +
+      '<div class="zr-layer zr-veil" style="opacity:1"></div>' +
+      (cfg.skip ? '<button class="zr-skip" type="button">SKIP INTRO \u203A</button>' : '') +
+      (cfg.sound ? '<button class="zr-sound" type="button" aria-label="Toggle sound">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/>' +
+        '<path class="zr-waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="zr-waves" d="M18.5 5.5a9 9 0 0 1 0 13"/>' +
+        '<line class="zr-muted-x" x1="16" y1="9" x2="22" y2="15"/><line class="zr-muted-x" x1="22" y1="9" x2="16" y2="15"/>' +
+        '</svg></button>' : '') +
+      '<div class="zr-replay"><button class="zr-replay-btn" type="button">\u21BB REPLAY INTRO</button></div>';
+    root.appendChild(host);
+
+    var el = {
+      grid: host.querySelector('.zr-grid'),
+      ambient: host.querySelector('.zr-ambient'),
+      scan: host.querySelector('.zr-scan'),
+      tears: host.querySelectorAll('.zr-tear'),
+      boot: host.querySelector('.zr-boot'),
+      progress: host.querySelector('.zr-progress'),
+      pfill: host.querySelector('.zr-progress-fill'),
+      plabel: host.querySelector('.zr-progress-label'),
+      hero: host.querySelector('.zr-hero'),
+      logoWrap: host.querySelector('.zr-logo-wrap'),
+      logoGlow: host.querySelector('.zr-logo-glow'),
+      word: host.querySelector('.zr-word'),
+      rule: host.querySelector('.zr-rule'),
+      tagline: host.querySelector('.zr-tagline'),
+      tagTxt: host.querySelector('.zr-tagline .zr-txt'),
+      caret: host.querySelector('.zr-tagline .zr-caret'),
+      flash: host.querySelector('.zr-flash'),
+      veil: host.querySelector('.zr-veil'),
+      rings: host.querySelectorAll('.zr-ring'),
+      skip: host.querySelector('.zr-skip'),
+      sound: host.querySelector('.zr-sound'),
+      replay: host.querySelector('.zr-replay')
+    };
+
+    el.logoWrap.appendChild(buildLogoSVG());
+    var zMain = host.querySelector('#zrZMain');
+    var traces = host.querySelectorAll('.zr-trace');
+    var vias = host.querySelectorAll('.zr-via');
+    var sweep = host.querySelector('.zr-sweep');
+    var extrudes = [host.querySelector('.zr-extrude2'), host.querySelector('.zr-extrude1')];
+
+    var letters = [];
+    cfg.word.split('').forEach(function (ch) {
+      var s = document.createElement('span');
+      s.textContent = ch;
+      el.word.appendChild(s);
+      letters.push(s);
+    });
+    var SCRAMBLE = '01<>/#%+=';
+    function scrambleChar(seed) {
+      return SCRAMBLE[Math.floor(seed * SCRAMBLE.length) % SCRAMBLE.length];
+    }
+
+    var lineEls = cfg.boot.map(function () {
+      var d = document.createElement('div');
+      d.className = 'zr-boot-line';
+      el.boot.appendChild(d);
+      return d;
+    });
+
+    var canvas = host.querySelector('#zr-particles');
+    var ctx2d = canvas.getContext('2d');
+    var PR = mulberry32(20241209);
+    var PARTS = [];
+    for (var pi = 0; pi < 46; pi++) {
+      PARTS.push({
+        x: PR(), y: PR(), s: 0.6 + PR() * 1.9,
+        v: (7 + PR() * 18) / 1000, tw: 0.9 + PR() * 2.2,
+        ph: PR() * 6.283, cyan: PR() < 0.72
+      });
+    }
+    function drawParticles(t, masterFade) {
+      var w = canvas.clientWidth || global.innerWidth;
+      var h = canvas.clientHeight || global.innerHeight;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      ctx2d.clearRect(0, 0, w, h);
+      for (var i = 0; i < PARTS.length; i++) {
+        var p = PARTS[i];
+        var yy = ((p.y - p.v * t) % 1 + 1) % 1;
+        var xx = p.x + Math.sin(t * 0.28 + p.ph) * 0.012;
+        var a = (0.22 + 0.5 * (0.5 + 0.5 * Math.sin(t * p.tw * 2.2 + p.ph))) * masterFade;
+        ctx2d.globalAlpha = a;
+        ctx2d.fillStyle = p.cyan ? '#9FF2FF' : '#DFF6FF';
+        ctx2d.beginPath();
+        ctx2d.arc(xx * w, yy * h, p.s, 0, 6.283);
+        ctx2d.fill();
+      }
+      ctx2d.globalAlpha = 1;
+    }
+
+    var sfx = new SFX();
+    var cues = cfg.sound ? buildSoundCues(sfx, cfg.boot, cfg.word) : [];
+    var cueIdx = 0;
+    var tl = new Timeline();
+
+    tl.add(0, 0.55, function (e) { el.veil.style.opacity = String(1 - e); });
+    tl.add(0.25, 1.0, function (e) { el.grid.style.opacity = String(e * 0.55); });
+    tl.add(3.7, 4.3, function (e, tl_) {
+      var t = 3.7 + tl_;
+      var breathe = 0.75 + 0.25 * Math.sin(t * 2.6);
+      var base = e * 0.9;
+      var pulse = 0;
+      if (t > 5.0 && t < 5.9) pulse = Math.max(0, 1 - (t - 5.0) / 0.9) * 0.38;
+      if (t > 7.15 && t < 7.85) pulse = Math.max(pulse, Math.sin((t - 7.15) / 0.7 * Math.PI) * 0.45);
+      el.ambient.style.opacity = String(clamp(base * breathe + pulse, 0, 1));
+    }, easeOutCubic);
+    tl.add(0.30, 1.05, function (e) {
+      el.scan.style.opacity = String(Math.sin(e * Math.PI) * 0.65);
+      el.scan.style.transform = 'translateY(' + (e * 108) + 'vh)';
+    }, easeInOutQuad);
+    tl.add(1.70, 1.05, function (e) {
+      el.scan.style.opacity = String(Math.sin(e * Math.PI) * 0.65);
+      el.scan.style.transform = 'translateY(' + (e * 108) + 'vh)';
+    }, easeInOutQuad);
+    cfg.boot.forEach(function (L, i) {
+      var full = L.seg.map(function (sg) { return sg.x; }).join('');
+      var lens = [], acc = 0;
+      L.seg.forEach(function (sg) { lens.push({ c: sg.c, a: acc, b: acc + sg.x.length }); acc += sg.x.length; });
+      tl.add(L.t[0], L.t[1] - L.t[0], function (e) {
+        var line = lineEls[i];
+        var n = Math.floor(e * full.length + 0.0001);
+        var html = '';
+        for (var si = 0; si < L.seg.length; si++) {
+          var seg = L.seg[si];
+          var segStart = lens[si].a, segEnd = lens[si].b;
+          if (n <= segStart) break;
+          var shown = full.slice(segStart, Math.min(n, segEnd));
+          html += seg.c ? '<span class="' + seg.c + '">' + shown + '</span>' : shown;
+          if (n < segEnd) break;
+        }
+        line.innerHTML = html;
+        line.style.opacity = String(clamp(e * 7, 0, 1));
+      }, function (p) { return p; });
+    });
+    var progEnd = 3.42;
+    tl.add(0.6, progEnd - 0.6, function (e) {
+      el.pfill.style.transform = 'scaleX(' + e + ')';
+      el.plabel.textContent = e >= 1 ? 'SYSTEMS NOMINAL' : 'LOADING ' + Math.floor(e * 100) + '%';
+      el.plabel.style.color = e >= 1 ? '#00F0FF' : '';
+    }, easeInOutQuad);
+    tl.add(3.42, 0.36, function (e, tl_) {
+      if (e <= 0) {
+        el.boot.style.transform = 'none';
+        el.boot.style.opacity = '1';
+        el.boot.style.filter = 'none';
+        el.grid.style.opacity = '0.55';
+        return;
+      }
+      var g = null;
+      if (e < 0.4) {
+        var seed = Math.floor(tl_ * 40);
+        var r1 = mulberry32(seed)() - 0.5, r2 = mulberry32(seed + 7)() - 0.5;
+        g = 'translateX(' + (r1 * 16) + 'px) skewX(' + (r2 * 3) + 'deg)';
+        el.boot.style.opacity = '1';
+        el.boot.style.filter = 'blur(0px)';
+      } else {
+        var q = (e - 0.4) / 0.6;
+        g = 'translateY(' + (-8 * q) + 'px)';
+        el.boot.style.opacity = String(1 - q);
+        el.boot.style.filter = 'blur(' + (q * 6) + 'px)';
+        el.progress.style.opacity = String(clamp(1 - q * 1.4, 0, 1));
+      }
+      el.boot.style.transform = g;
+      el.grid.style.opacity = String(0.55 - Math.sin(e * Math.PI) * 0.4);
+    }, function (p) { return p; });
+    tl.add(3.46, 0.22, function (e) {
+      var t1 = el.tears[0];
+      t1.style.opacity = String(Math.sin(e * Math.PI) * 0.9);
+      t1.style.transform = 'translateY(' + (18 + e * 34) + 'vh)';
+    }, easeOutCubic);
+    tl.add(3.62, 0.22, function (e) {
+      var t2 = el.tears[1];
+      t2.style.opacity = String(Math.sin(e * Math.PI) * 0.9);
+      t2.style.transform = 'translateY(' + (52 + e * 30) + 'vh)';
+    }, easeOutCubic);
+    tl.add(3.7, 0.45, function (e) {
+      el.hero.style.opacity = String(e);
+      el.hero.style.transform = 'translateY(' + (12 * (1 - e)) + 'px)';
+    }, easeOutCubic);
+    tl.add(3.95, 0.7, function (e) {
+      extrudes[0].setAttribute('opacity', String(e * 0.55));
+      extrudes[1].setAttribute('opacity', String(e * 0.8));
+    }, easeOutCubic);
+    tl.add(3.78, 0.95, function (e) {
+      zMain.setAttribute('stroke-dashoffset', String(1000 - 1000 * e));
+    }, easeInOutQuad);
+    traces.forEach(function (p, i) {
+      tl.add(4.05 + i * 0.15, 0.45, function (e) {
+        p.setAttribute('stroke-dashoffset', String(1000 - 1000 * e));
+      }, easeInOutQuad);
+    });
+    vias.forEach(function (c, i) {
+      tl.add(4.28 + i * 0.085, 0.22, function (e) {
+        c.style.transform = 'scale(' + e + ')';
+        c.style.opacity = String(e);
+      }, easeOutBack);
+    });
+    tl.add(4.55, 0.5, function (e) {
+      zMain.setAttribute('fill-opacity', String(e * 0.96));
+    }, easeOutCubic);
+    tl.add(3.85, 1.3, function (e, tl_) {
+      var t = 3.85 + tl_;
+      var breathe = 0.8 + 0.2 * Math.sin(t * 3.1);
+      el.logoGlow.style.opacity = String(clamp(e * breathe, 0, 1));
+    }, easeOutCubic);
+    tl.add(5.0, 0.55, function (e) {
+      el.flash.style.opacity = String(Math.sin(e * Math.PI) * 0.6);
+    }, function (p) { return p; });
+    el.rings.forEach(function (ring, i) {
+      tl.add(5.0 + i * 0.14, 0.85, function (e) {
+        ring.style.transform = 'translate(-50%,-50%) scale(' + (0.25 + e * 1.9) + ')';
+        ring.style.opacity = String(Math.sin(clamp(e, 0, 1) * Math.PI) * 0.6);
+      }, easeOutQuart);
+    });
+    tl.add(5.0, 0.8, function (e) {
+      sweep.style.opacity = '1';
+      sweep.setAttribute('transform', 'translate(' + (-90 + e * 420) + ',0)');
+      if (e >= 1) sweep.style.opacity = '0';
+    }, easeInOutQuad);
+    letters.forEach(function (s, i) {
+      tl.add(5.05 + i * 0.11, 0.5, function (e, tl_) {
+        var p = (5.05 + i * 0.11 + tl_);
+        var local = e;
+        if (local < 0.52) {
+          var seed = Math.floor(p * 26) * 0.618 + i * 0.377;
+          s.textContent = scrambleChar(seed % 1);
+        } else if (s.textContent !== cfg.word[i]) {
+          s.textContent = cfg.word[i];
+        }
+        s.style.opacity = String(clamp(local * 1.8, 0, 1));
+        s.style.transform = 'translateY(' + (26 * (1 - easeOutExpo(local))) + 'px)';
+        s.style.filter = 'blur(' + (6 * (1 - easeOutCubic(local))) + 'px)';
+      }, function (p) { return p; });
+    });
+    tl.add(5.6, 0.5, function (e) {
+      el.rule.style.transform = 'scaleX(' + e + ')';
+    }, easeOutQuart);
+    tl.add(6.15, 1.68, function (e, tl_) {
+      if (e <= 0) {
+        el.tagTxt.textContent = '';
+        el.tagline.style.opacity = '0';
+        el.caret.style.opacity = '0';
+        return;
+      }
+      var t = 6.15 + tl_;
+      var n = Math.floor(Math.min(tl_, 1.0) * cfg.tagline.length + 0.0001);
+      el.tagTxt.textContent = cfg.tagline.slice(0, n);
+      el.tagline.style.opacity = '1';
+      el.caret.style.opacity = t < 7.5 ? (Math.floor(t * 2.6) % 2 === 0 ? '1' : '0.15') : String(clamp(1 - (t - 7.5) / 0.3, 0, 1));
+    }, function (p) { return p; });
+    tl.add(7.95, 0.55, function (e) {
+      el.veil.style.opacity = String(e);
+    }, easeInOutQuad);
+    if (cfg.skip && el.skip) {
+      tl.add(0.4, 0.4, function (e) {
+        el.skip.classList.toggle('zr-show', e > 0.25);
+      }, easeOutCubic);
+    }
+    tl.add(0, DUR, function (e, tl_) {
+      drawParticles(tl_, 0.4 + 0.6 * Math.min(1, tl_ / 1.2));
+    }, function (p) { return p; });
+
+    var playing = false, ended = false, raf = 0, t0 = 0, prevT = 0;
+
+    function sweepSounds(from, to) {
+      if (!cfg.sound) return;
+      if (!sfx.isLive()) {
+        while (cueIdx < cues.length && cues[cueIdx].t <= to) cueIdx++;
+        return;
+      }
+      while (cueIdx < cues.length && cues[cueIdx].t <= to) {
+        if (cues[cueIdx].t > from) cues[cueIdx].fn();
+        cueIdx++;
+      }
+      if (!sfx.humNodes && from < 0.15 && to >= 0.15) sfx.hum(3.3);
+    }
+    function frame(now) {
+      if (!playing) return;
+      var t = (now - t0) / 1000;
+      var tt = Math.min(t, DUR);
+      sweepSounds(prevT, tt);
+      tl.seek(tt);
+      prevT = tt;
+      if (t >= DUR + 0.03) { finish(); return; }
+      raf = global.requestAnimationFrame(frame);
+    }
+    function start() {
+      playing = true; ended = false; prevT = 0; cueIdx = 0;
+      if (cfg.sound && sfx.userWantsSound) sfx.init();
+      t0 = performance.now();
+      tl.seek(0, true);
+      if (el.replay) el.replay.classList.remove('zr-show');
+      raf = global.requestAnimationFrame(frame);
+    }
+    function finish() {
+      if (ended) return;
+      ended = true; playing = false;
+      if (raf) global.cancelAnimationFrame(raf);
+      sfx.stopHum();
+      host.style.transition = 'opacity .45s ease';
+      host.style.opacity = '0';
+      setTimeout(function () {
+        if (host.parentNode) host.parentNode.removeChild(host);
+        if (cfg.onComplete) cfg.onComplete();
+      }, 460);
+    }
+    function skip() {
+      if (ended || !playing) return;
+      if (cfg.sound) sfx.jump(DUR);
+      tl.seek(DUR, true);
+      finish();
+    }
+
+    if (el.skip) el.skip.addEventListener('click', skip);
+    if (el.sound) {
+      el.sound.classList.add('zr-is-muted');
+      el.sound.addEventListener('click', function () {
+        var ok = sfx.init();
+        if (ok) sfx.setMuted(sfx.userWantsSound);
+        var live = ok && sfx.ctx.state === 'running' && sfx.userWantsSound;
+        el.sound.classList.toggle('zr-is-muted', !live);
+        if (live) {
+          while (cueIdx < cues.length && cues[cueIdx].t <= prevT) cueIdx++;
+        }
+      });
+    }
+    host.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' || ev.key === ' ' || ev.key === 'Enter') { if (!ended) skip(); }
+    });
+    host.tabIndex = -1;
+
+    function unlock() {
+      if (!cfg.sound) return;
+      var ok = sfx.init();
+      if (ok && sfx.ctx.state === 'running' && el.sound) {
+        el.sound.classList.remove('zr-is-muted');
+      }
+      global.removeEventListener('pointerdown', unlock);
+      global.removeEventListener('keydown', unlock);
+    }
+    if (cfg.sound) {
+      global.addEventListener('pointerdown', unlock, { once: false });
+      global.addEventListener('keydown', unlock, { once: false });
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { start(); });
+    } else start();
+  }
+
+  global.ZRoboIntroCore = { create: createIntro, DUR: DUR };
+})(typeof window !== 'undefined' ? window : this);
+
+ZRoboIntroCore.create(document.getElementById('zrobo-host'), {
+  mode: 'embed',
+  once: false,
+  onComplete: function () {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage('zrobo:intro:done', '*');
+      }
+    } catch (e) {}
+  }
+});
+</script>
+</body>
+</html>

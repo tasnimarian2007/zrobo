@@ -3,8 +3,5 @@
   "name": "zrobo",
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "src/server.ts",
-  "vars": {
-    "GEMINI_API_KEY": "AIzaSyAuD16FZhcHDfIgEIo5K2fk8JBD6tJXge8"
-  }
+  "main": "src/server.ts"
 }

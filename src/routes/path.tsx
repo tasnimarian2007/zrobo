@@ -1,10 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CURRICULUM } from "@/data/curriculum";
+import { getChapterTheme } from "@/data/chapterThemes";
 import { useProgress } from "@/lib/progress";
 import { useQuizBadges } from "@/lib/quizBadges";
+import { useZRoboTheme } from "@/lib/theme";
 import { AppShell } from "@/components/zrobo/AppShell";
 import { TiltCard } from "@/components/zrobo/TiltCard";
-import { Check, Lock, ChevronRight, Sparkles, Rocket, Trophy, Brain, Compass, BookOpen, Layers, Target } from "lucide-react";
+import {
+  Check,
+  Lock,
+  ChevronRight,
+  Sparkles,
+  Rocket,
+  Trophy,
+  Brain,
+  Compass,
+  Target,
+} from "lucide-react";
 
 export const Route = createFileRoute("/path")({
   head: () => ({ meta: [{ title: "Curriculum Architecture — ZRobo" }] }),
@@ -14,6 +26,7 @@ export const Route = createFileRoute("/path")({
 function PathPage() {
   const { chapterProgress, currentChapter, setCurrentChapter, isChapterComplete } = useProgress();
   const { getBadge } = useQuizBadges();
+  const { isLight, toggleTheme } = useZRoboTheme();
 
   const beginner = CURRICULUM.filter((c) => c.id <= 12);
   const intermediate = CURRICULUM.filter((c) => c.id >= 13);
@@ -23,50 +36,97 @@ function PathPage() {
   const overallPercent = Math.round((totalCompleted / totalLessons) * 100);
 
   return (
-    <AppShell customTitle="Curriculum Architecture" customCategory="Syllabus Matrix">
+    <AppShell
+      customTitle="Curriculum Architecture"
+      customCategory="Syllabus Matrix"
+      lightTheme={isLight}
+      onToggleTheme={toggleTheme}
+    >
       <div className="space-y-8">
         {/* WIDESCREEN HEADER TELEMETRY STRIP */}
-        <section className="relative overflow-hidden rounded-2xl border border-cyan-500/25 bg-[#060B19]/90 p-6 backdrop-blur-xl shadow-[0_0_30px_rgba(0,240,255,0.06)] hud-corner-box">
-          {/* Subtle blueprint grid line */}
-          <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
-          <span className="absolute top-3 right-4 font-mono text-[9px] text-cyan-400/70 select-none uppercase tracking-widest hidden md:inline-block">
-            SPEC.CURRICULUM://18-CHAPTERS
+        <section
+          className={`relative overflow-hidden rounded-2xl border p-6 transition-all ${
+            isLight
+              ? "border-slate-200/90 bg-white/95 shadow-[0_12px_36px_rgba(15,23,42,0.06)]"
+              : "border-cyan-500/25 bg-[#060B19]/90 backdrop-blur-xl shadow-[0_0_30px_rgba(0,240,255,0.06)] hud-corner-box"
+          }`}
+        >
+          <div
+            className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent ${
+              isLight ? "via-blue-500/40" : "via-cyan-400/50"
+            } to-transparent`}
+          />
+          <span
+            className={`absolute top-3 right-4 font-mono text-[9px] select-none uppercase tracking-widest hidden md:inline-block ${
+              isLight ? "text-blue-600/70" : "text-cyan-400/70"
+            }`}
+          >
+            SPEC.CURRICULUM://22-CHAPTERS
           </span>
 
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="grid h-6 w-6 place-items-center rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 shadow-[0_0_10px_rgba(0,240,255,0.2)]">
+                <span
+                  className={`grid h-7 w-7 place-items-center rounded-lg border ${
+                    isLight
+                      ? "bg-blue-50 text-blue-600 border-blue-200"
+                      : "bg-cyan-500/10 text-cyan-400 border-cyan-500/30 shadow-[0_0_10px_rgba(0,240,255,0.2)]"
+                  }`}
+                >
                   <Compass className="h-3.5 w-3.5" />
                 </span>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-cyan-400">
+                <span
+                  className={`text-[10px] font-mono font-bold uppercase tracking-[0.25em] ${
+                    isLight ? "text-blue-600" : "text-cyan-400"
+                  }`}
+                >
                   Curriculum Architecture
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              <h1
+                className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-display ${
+                  isLight ? "text-slate-900" : "text-white"
+                }`}
+              >
                 Robotics Master Curriculum
               </h1>
-              <p className="text-sm text-slate-300 max-w-xl">
-                18 comprehensive chapters progressing from fundamental electricity and circuit laws
+              <p className={`text-sm max-w-xl ${isLight ? "text-slate-600" : "text-slate-300"}`}>
+                22 comprehensive chapters progressing from fundamental electricity and circuit laws
                 to edge computing, kinematics, and autonomous robotics operating systems.
               </p>
             </div>
 
-            <div className="flex items-center gap-4 p-4 rounded-xl border border-cyan-500/20 bg-[#030610]/80 self-start md:self-center shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+            <div
+              className={`flex items-center gap-4 p-4 rounded-xl border self-start md:self-center ${
+                isLight
+                  ? "border-slate-200 bg-slate-50/80 shadow-sm"
+                  : "border-cyan-500/20 bg-[#030610]/80 shadow-[0_0_15px_rgba(0,0,0,0.5)]"
+              }`}
+            >
               <div className="space-y-0.5">
-                <p className="text-[10px] font-mono uppercase text-slate-400 tracking-wider">Overall Mastery</p>
-                <p className="text-base sm:text-lg font-bold text-cyan-400 font-mono">
+                <p className={`text-[10px] font-mono uppercase tracking-wider ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+                  Overall Mastery
+                </p>
+                <p className={`text-base sm:text-lg font-bold font-mono ${isLight ? "text-blue-600" : "text-cyan-400"}`}>
                   {totalCompleted}/{totalLessons} Lessons ({overallPercent}%)
                 </p>
               </div>
               <div className="relative h-12 w-12 grid place-items-center shrink-0">
                 <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
-                  <circle cx="24" cy="24" r="20" stroke="rgba(255,255,255,0.08)" strokeWidth="3.5" fill="none" />
                   <circle
                     cx="24"
                     cy="24"
                     r="20"
-                    stroke="#00F0FF"
+                    stroke={isLight ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.08)"}
+                    strokeWidth="3.5"
+                    fill="none"
+                  />
+                  <circle
+                    cx="24"
+                    cy="24"
+                    r="20"
+                    stroke={isLight ? "#2563EB" : "#00F0FF"}
                     strokeWidth="3.5"
                     fill="none"
                     strokeDasharray={2 * Math.PI * 20}
@@ -74,7 +134,7 @@ function PathPage() {
                     strokeLinecap="round"
                   />
                 </svg>
-                <span className="absolute font-mono text-xs font-bold text-cyan-300">
+                <span className={`absolute font-mono text-xs font-bold ${isLight ? "text-blue-600" : "text-cyan-300"}`}>
                   {overallPercent}%
                 </span>
               </div>
@@ -97,6 +157,7 @@ function PathPage() {
             isChapterComplete={isChapterComplete}
             chapterProgress={chapterProgress}
             getBadge={getBadge}
+            isLight={isLight}
           />
 
           {/* TRACK 02: INTERMEDIATE & ADVANCED */}
@@ -112,6 +173,7 @@ function PathPage() {
             isChapterComplete={isChapterComplete}
             chapterProgress={chapterProgress}
             getBadge={getBadge}
+            isLight={isLight}
           />
         </div>
       </div>
@@ -133,6 +195,7 @@ function TrackSection({
   isChapterComplete,
   chapterProgress,
   getBadge,
+  isLight,
 }: {
   tone: Tone;
   icon: React.ReactNode;
@@ -145,28 +208,56 @@ function TrackSection({
   isChapterComplete: (id: number) => boolean;
   chapterProgress: (id: number) => { done: number; total: number; percent: number };
   getBadge: (id: number) => { score: number; total: number } | undefined;
+  isLight: boolean;
 }) {
   const isBlue = tone === "blue";
-  const accentColor = isBlue ? "text-blue-400" : "text-cyan-400";
-  const borderColor = isBlue ? "border-blue-500/30" : "border-cyan-500/30";
-  const bgBadge = isBlue ? "bg-blue-500/10" : "bg-cyan-500/10";
-  const progressBarGrad = isBlue
-    ? "bg-gradient-to-r from-blue-600 to-blue-400"
-    : "bg-gradient-to-r from-cyan-600 to-cyan-400";
+  const accentColor = isLight
+    ? isBlue
+      ? "text-blue-600"
+      : "text-indigo-600"
+    : isBlue
+      ? "text-blue-400"
+      : "text-cyan-400";
+  const borderColor = isLight
+    ? isBlue
+      ? "border-blue-200"
+      : "border-indigo-200"
+    : isBlue
+      ? "border-blue-500/30"
+      : "border-cyan-500/30";
+  const bgBadge = isLight
+    ? isBlue
+      ? "bg-blue-50"
+      : "bg-indigo-50"
+    : isBlue
+      ? "bg-blue-500/10"
+      : "bg-cyan-500/10";
 
   return (
-    <section className="rounded-2xl border border-cyan-500/20 bg-[#060B19]/80 p-5 sm:p-6 backdrop-blur-xl shadow-[0_0_25px_rgba(0,0,0,0.4)] space-y-4">
+    <section
+      className={`rounded-2xl border p-5 sm:p-6 space-y-4 transition-all ${
+        isLight
+          ? "border-slate-200/90 bg-white/95 shadow-[0_12px_36px_rgba(15,23,42,0.05)]"
+          : "border-cyan-500/20 bg-[#060B19]/80 backdrop-blur-xl shadow-[0_0_25px_rgba(0,0,0,0.4)]"
+      }`}
+    >
       {/* Track Header */}
-      <div className="flex items-center gap-3 pb-3 border-b border-white/[0.08]">
-        <span className={`grid h-9 w-9 place-items-center rounded-xl border ${borderColor} ${bgBadge} ${accentColor} shadow-[0_0_12px_rgba(0,240,255,0.15)]`}>
+      <div
+        className={`flex items-center gap-3 pb-3 border-b ${
+          isLight ? "border-slate-200/80" : "border-white/[0.08]"
+        }`}
+      >
+        <span className={`grid h-9 w-9 place-items-center rounded-xl border ${borderColor} ${bgBadge} ${accentColor}`}>
           {icon}
         </span>
         <div className="flex-1">
           <p className={`text-[10px] font-mono font-bold uppercase tracking-[0.25em] ${accentColor}`}>
             {eyebrow}
           </p>
-          <h2 className="text-xl font-bold text-white tracking-tight leading-tight">{title}</h2>
-          <p className="text-xs text-slate-400">{subtitle}</p>
+          <h2 className={`text-xl font-bold tracking-tight leading-tight ${isLight ? "text-slate-900" : "text-white"}`}>
+            {title}
+          </h2>
+          <p className={`text-xs ${isLight ? "text-slate-500" : "text-slate-400"}`}>{subtitle}</p>
         </div>
       </div>
 
@@ -179,6 +270,8 @@ function TrackSection({
           const active = c.id === currentChapter;
           const chapterDone = isChapterComplete(c.id);
           const badge = getBadge(c.id);
+          const chTheme = getChapterTheme(c.id);
+          const ChIcon = chTheme.icon;
 
           return (
             <li key={c.id}>
@@ -186,77 +279,141 @@ function TrackSection({
                 <button
                   type="button"
                   onClick={() => setCurrentChapter(c.id)}
-                  className={`w-full overflow-hidden rounded-xl border p-4 text-left transition-all duration-300 ${
+                  style={
                     active
-                      ? "border-cyan-400 bg-cyan-950/30 shadow-[0_0_20px_rgba(0,240,255,0.15)]"
-                      : "border-white/[0.06] bg-[#0A1226]/50 hover:border-cyan-500/30 hover:bg-[#0A1226]/80"
+                      ? {
+                          borderColor: chTheme.accentHex,
+                          boxShadow: isLight
+                            ? `0 8px 24px ${chTheme.accentHex}1A`
+                            : `0 0 20px ${chTheme.accentHex}30`,
+                        }
+                      : undefined
+                  }
+                  className={`w-full overflow-hidden rounded-xl border p-4 text-left transition-all duration-300 ${
+                    isLight
+                      ? active
+                        ? "bg-blue-50/40"
+                        : "border-slate-200/80 bg-white hover:border-blue-300 hover:bg-slate-50/80"
+                      : active
+                        ? "bg-cyan-950/30"
+                        : "border-white/[0.06] bg-[#0A1226]/50 hover:border-cyan-500/30 hover:bg-[#0A1226]/80"
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
                     <div
-                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border text-xs font-mono font-bold ${
+                      style={
+                        !locked && !chapterDone
+                          ? {
+                              borderColor: `${chTheme.accentHex}55`,
+                              backgroundColor: isLight ? `${chTheme.accentHex}12` : `${chTheme.accentHex}20`,
+                              color: chTheme.accentHex,
+                            }
+                          : undefined
+                      }
+                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border text-xs font-mono font-bold ${
                         chapterDone
-                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]"
+                          ? isLight
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-600"
+                            : "border-emerald-500/40 bg-emerald-500/10 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]"
                           : locked
-                            ? "border-slate-800 bg-black/30 text-slate-600"
-                            : active
-                              ? "border-cyan-400 bg-cyan-500/20 text-cyan-300 shadow-[0_0_12px_rgba(0,240,255,0.3)]"
-                              : "border-slate-700 bg-slate-800/40 text-slate-300"
+                            ? isLight
+                              ? "border-slate-200 bg-slate-100 text-slate-400"
+                              : "border-slate-800 bg-black/30 text-slate-600"
+                            : ""
                       }`}
                     >
                       {chapterDone ? (
-                        <Check className="h-5 w-5 text-emerald-400" />
+                        <Check className="h-5 w-5 text-emerald-500" />
                       ) : locked ? (
                         <Lock className="h-4 w-4" />
                       ) : (
-                        `C${c.id < 10 ? `0${c.id}` : c.id}`
+                        <ChIcon className="h-5 w-5" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
-                        Chapter {c.id}
+                      <div className="flex items-center gap-2">
+                        <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+                          Chapter {c.id}
+                        </p>
+                        <span
+                          style={{ color: chTheme.accentHex }}
+                          className="text-[9px] font-mono font-bold uppercase tracking-wider"
+                        >
+                          · {chTheme.tag}
+                        </span>
+                      </div>
+                      <p className={`text-sm font-semibold truncate ${isLight ? "text-slate-900" : "text-white"}`}>
+                        {c.title}
                       </p>
-                      <p className="text-sm font-semibold text-white truncate">{c.title}</p>
-                      <p className="text-xs text-slate-400 truncate">{c.tagline}</p>
+                      <p className={`text-xs truncate ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+                        {c.tagline}
+                      </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-slate-500" />
+                    <ChevronRight className={`h-4 w-4 ${isLight ? "text-slate-400" : "text-slate-500"}`} />
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <div className={`mt-3 flex items-center justify-between text-[11px] font-mono ${isLight ? "text-slate-500" : "text-slate-400"}`}>
                     <span>
                       {done}/{total} Modules
                     </span>
-                    <span className="font-bold text-slate-200">{percent}%</span>
+                    <span className={`font-bold ${isLight ? "text-slate-800" : "text-slate-200"}`}>{percent}%</span>
                   </div>
 
-                  <div className="mt-1.5 h-1.5 w-full bg-slate-800/80 rounded-full overflow-hidden border border-white/[0.04]">
+                  <div
+                    className={`mt-1.5 h-1.5 w-full rounded-full overflow-hidden border ${
+                      isLight ? "bg-slate-100 border-slate-200/80" : "bg-slate-800/80 border-white/[0.04]"
+                    }`}
+                  >
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ease-out ${progressBarGrad}`}
-                      style={{ width: `${percent}%` }}
+                      className="h-full rounded-full transition-all duration-500 ease-out"
+                      style={{
+                        width: `${percent}%`,
+                        background: `linear-gradient(90deg, ${chTheme.accentHex}, ${chTheme.accentSecondaryHex})`,
+                      }}
                     />
                   </div>
                 </button>
               </TiltCard>
 
               {active && (
-                <div className="mt-2 space-y-2 rounded-xl border border-cyan-500/20 bg-[#030610]/90 p-4 shadow-[0_0_15px_rgba(0,0,0,0.6)]">
-                  <p className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 px-1 font-bold">
+                <div
+                  className={`mt-2 space-y-2 rounded-xl border p-4 ${
+                    isLight
+                      ? "border-slate-200 bg-slate-50/90 shadow-sm"
+                      : "border-cyan-500/20 bg-[#030610]/90 shadow-[0_0_15px_rgba(0,0,0,0.6)]"
+                  }`}
+                >
+                  <p
+                    style={{ color: chTheme.accentHex }}
+                    className="text-[10px] font-mono uppercase tracking-widest px-1 font-bold"
+                  >
                     Chapter Modules & Direct Jump
                   </p>
                   {c.lessons.map((l, lIdx) => (
-                    <LessonRow key={l.id} lessonId={l.id} title={l.title} index={lIdx} />
+                    <LessonRow
+                      key={l.id}
+                      lessonId={l.id}
+                      title={l.title}
+                      index={lIdx}
+                      isLight={isLight}
+                      accentHex={chTheme.accentHex}
+                    />
                   ))}
 
                   <div className="pt-2 flex flex-col sm:flex-row gap-2">
                     <Link
                       to="/quiz/$chapterId"
                       params={{ chapterId: String(c.id) }}
-                      className="flex-1 flex items-center justify-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/10 py-2.5 px-3 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition"
+                      className={`flex-1 flex items-center justify-center gap-2 rounded-lg border py-2.5 px-3 text-xs font-bold transition ${
+                        isLight
+                          ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                          : "border-amber-400/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
+                      }`}
                     >
                       {badge ? (
-                        <Trophy className="h-4 w-4 text-amber-400" />
+                        <Trophy className="h-4 w-4 text-amber-500" />
                       ) : chapterDone ? (
-                        <Brain className="h-4 w-4 text-amber-400" />
+                        <Brain className="h-4 w-4 text-amber-500" />
                       ) : (
                         <Lock className="h-4 w-4" />
                       )}
@@ -271,9 +428,17 @@ function TrackSection({
 
                     <Link
                       to="/roadmap"
-                      className="flex-1 flex items-center justify-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 py-2.5 px-3 text-center text-xs font-bold text-cyan-300 hover:bg-cyan-900/50 hover:border-cyan-400 transition shadow-[0_0_12px_rgba(6,182,212,0.15)]"
+                      style={{
+                        backgroundColor: isLight ? chTheme.accentHex : undefined,
+                        borderColor: isLight ? chTheme.accentHex : `${chTheme.accentHex}66`,
+                      }}
+                      className={`flex-1 flex items-center justify-center gap-2 rounded-lg border py-2.5 px-3 text-center text-xs font-bold transition ${
+                        isLight
+                          ? "text-white hover:brightness-110 shadow-sm"
+                          : "bg-cyan-950/40 text-cyan-300 hover:bg-cyan-900/50"
+                      }`}
                     >
-                      <Target className="h-3.5 w-3.5 text-cyan-400" />
+                      <Target className="h-3.5 w-3.5" />
                       <span>Focus on Roadmap</span>
                     </Link>
                   </div>
@@ -287,7 +452,18 @@ function TrackSection({
   );
 }
 
-function LessonRow({ lessonId, title, index }: { lessonId: string; title: string; index: number }) {
+function LessonRow({
+  lessonId,
+  title,
+  isLight,
+  accentHex,
+}: {
+  lessonId: string;
+  title: string;
+  index: number;
+  isLight: boolean;
+  accentHex: string;
+}) {
   const { isCompleted } = useProgress();
   const done = isCompleted(lessonId);
 
@@ -295,23 +471,36 @@ function LessonRow({ lessonId, title, index }: { lessonId: string; title: string
     <Link
       to="/lesson/$lessonId"
       params={{ lessonId }}
-      className="flex items-center justify-between rounded-lg px-3 py-2 text-xs transition-colors hover:bg-cyan-950/30 group"
+      className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs transition-colors group ${
+        isLight ? "hover:bg-white" : "hover:bg-cyan-950/30"
+      }`}
     >
       <span className="flex items-center gap-2.5 min-w-0">
         <span
           className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-[9px] font-mono font-bold ${
             done
-              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
-              : "border-slate-800 bg-white/[0.02] text-slate-500"
+              ? isLight
+                ? "border-emerald-300 bg-emerald-50 text-emerald-600"
+                : "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
+              : isLight
+                ? "border-slate-200 bg-white text-slate-600"
+                : "border-slate-800 bg-white/[0.02] text-slate-500"
           }`}
         >
           {done ? <Check className="h-3 w-3" /> : lessonId}
         </span>
-        <span className="text-slate-300 group-hover:text-cyan-100 font-medium transition-colors truncate">
+        <span
+          className={`font-medium transition-colors truncate ${
+            isLight ? "text-slate-700 group-hover:text-slate-950" : "text-slate-300 group-hover:text-cyan-100"
+          }`}
+        >
           {title}
         </span>
       </span>
-      <ChevronRight className="h-3.5 w-3.5 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+      <ChevronRight
+        style={{ color: accentHex }}
+        className="h-3.5 w-3.5 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0"
+      />
     </Link>
   );
 }

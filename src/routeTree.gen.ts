@@ -9,13 +9,21 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ZprojectObstacleAvoidingRouteImport } from './routes/zproject-obstacle-avoiding'
+import { Route as ZprojectLineFollowingRouteImport } from './routes/zproject-line-following'
+import { Route as ZprojectBluetoothRcRouteImport } from './routes/zproject-bluetooth-rc'
+import { Route as ZprojectRouteImport } from './routes/zproject'
+import { Route as ZCircuitRouteImport } from './routes/z-circuit'
 import { Route as TutorRouteImport } from './routes/tutor'
+import { Route as RoboPlaygroundRouteImport } from './routes/robo-playground'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as PathRouteImport } from './routes/path'
 import { Route as MeRouteImport } from './routes/me'
 import { Route as LabRouteImport } from './routes/lab'
+import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as ComponentsRouteImport } from './routes/components'
+import { Route as ComponentSimulationRouteImport } from './routes/component-simulation'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -32,9 +40,40 @@ import { Route as LabBenchmarkRouteImport } from './routes/lab.benchmark'
 import { Route as LabArmRouteImport } from './routes/lab.arm'
 import { Route as ComponentsIdRouteImport } from './routes/components.$id'
 
+const ZprojectObstacleAvoidingRoute =
+  ZprojectObstacleAvoidingRouteImport.update({
+    id: '/zproject-obstacle-avoiding',
+    path: '/zproject-obstacle-avoiding',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ZprojectLineFollowingRoute = ZprojectLineFollowingRouteImport.update({
+  id: '/zproject-line-following',
+  path: '/zproject-line-following',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZprojectBluetoothRcRoute = ZprojectBluetoothRcRouteImport.update({
+  id: '/zproject-bluetooth-rc',
+  path: '/zproject-bluetooth-rc',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZprojectRoute = ZprojectRouteImport.update({
+  id: '/zproject',
+  path: '/zproject',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZCircuitRoute = ZCircuitRouteImport.update({
+  id: '/z-circuit',
+  path: '/z-circuit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TutorRoute = TutorRouteImport.update({
   id: '/tutor',
   path: '/tutor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoboPlaygroundRoute = RoboPlaygroundRouteImport.update({
+  id: '/robo-playground',
+  path: '/robo-playground',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoadmapRoute = RoadmapRouteImport.update({
@@ -62,9 +101,19 @@ const LabRoute = LabRouteImport.update({
   path: '/lab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConnectRoute = ConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ComponentsRoute = ComponentsRouteImport.update({
   id: '/components',
   path: '/components',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComponentSimulationRoute = ComponentSimulationRouteImport.update({
+  id: '/component-simulation',
+  path: '/component-simulation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -147,13 +196,21 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/component-simulation': typeof ComponentSimulationRoute
   '/components': typeof ComponentsRouteWithChildren
+  '/connect': typeof ConnectRoute
   '/lab': typeof LabRouteWithChildren
   '/me': typeof MeRoute
   '/path': typeof PathRoute
   '/playground': typeof PlaygroundRoute
   '/roadmap': typeof RoadmapRoute
+  '/robo-playground': typeof RoboPlaygroundRoute
   '/tutor': typeof TutorRoute
+  '/z-circuit': typeof ZCircuitRoute
+  '/zproject': typeof ZprojectRoute
+  '/zproject-bluetooth-rc': typeof ZprojectBluetoothRcRoute
+  '/zproject-line-following': typeof ZprojectLineFollowingRoute
+  '/zproject-obstacle-avoiding': typeof ZprojectObstacleAvoidingRoute
   '/components/$id': typeof ComponentsIdRoute
   '/lab/arm': typeof LabArmRoute
   '/lab/benchmark': typeof LabBenchmarkRoute
@@ -171,11 +228,19 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/component-simulation': typeof ComponentSimulationRoute
+  '/connect': typeof ConnectRoute
   '/me': typeof MeRoute
   '/path': typeof PathRoute
   '/playground': typeof PlaygroundRoute
   '/roadmap': typeof RoadmapRoute
+  '/robo-playground': typeof RoboPlaygroundRoute
   '/tutor': typeof TutorRoute
+  '/z-circuit': typeof ZCircuitRoute
+  '/zproject': typeof ZprojectRoute
+  '/zproject-bluetooth-rc': typeof ZprojectBluetoothRcRoute
+  '/zproject-line-following': typeof ZprojectLineFollowingRoute
+  '/zproject-obstacle-avoiding': typeof ZprojectObstacleAvoidingRoute
   '/components/$id': typeof ComponentsIdRoute
   '/lab/arm': typeof LabArmRoute
   '/lab/benchmark': typeof LabBenchmarkRoute
@@ -194,13 +259,21 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/component-simulation': typeof ComponentSimulationRoute
   '/components': typeof ComponentsRouteWithChildren
+  '/connect': typeof ConnectRoute
   '/lab': typeof LabRouteWithChildren
   '/me': typeof MeRoute
   '/path': typeof PathRoute
   '/playground': typeof PlaygroundRoute
   '/roadmap': typeof RoadmapRoute
+  '/robo-playground': typeof RoboPlaygroundRoute
   '/tutor': typeof TutorRoute
+  '/z-circuit': typeof ZCircuitRoute
+  '/zproject': typeof ZprojectRoute
+  '/zproject-bluetooth-rc': typeof ZprojectBluetoothRcRoute
+  '/zproject-line-following': typeof ZprojectLineFollowingRoute
+  '/zproject-obstacle-avoiding': typeof ZprojectObstacleAvoidingRoute
   '/components/$id': typeof ComponentsIdRoute
   '/lab/arm': typeof LabArmRoute
   '/lab/benchmark': typeof LabBenchmarkRoute
@@ -220,13 +293,21 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/component-simulation'
     | '/components'
+    | '/connect'
     | '/lab'
     | '/me'
     | '/path'
     | '/playground'
     | '/roadmap'
+    | '/robo-playground'
     | '/tutor'
+    | '/z-circuit'
+    | '/zproject'
+    | '/zproject-bluetooth-rc'
+    | '/zproject-line-following'
+    | '/zproject-obstacle-avoiding'
     | '/components/$id'
     | '/lab/arm'
     | '/lab/benchmark'
@@ -244,11 +325,19 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/component-simulation'
+    | '/connect'
     | '/me'
     | '/path'
     | '/playground'
     | '/roadmap'
+    | '/robo-playground'
     | '/tutor'
+    | '/z-circuit'
+    | '/zproject'
+    | '/zproject-bluetooth-rc'
+    | '/zproject-line-following'
+    | '/zproject-obstacle-avoiding'
     | '/components/$id'
     | '/lab/arm'
     | '/lab/benchmark'
@@ -266,13 +355,21 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/component-simulation'
     | '/components'
+    | '/connect'
     | '/lab'
     | '/me'
     | '/path'
     | '/playground'
     | '/roadmap'
+    | '/robo-playground'
     | '/tutor'
+    | '/z-circuit'
+    | '/zproject'
+    | '/zproject-bluetooth-rc'
+    | '/zproject-line-following'
+    | '/zproject-obstacle-avoiding'
     | '/components/$id'
     | '/lab/arm'
     | '/lab/benchmark'
@@ -291,24 +388,74 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
+  ComponentSimulationRoute: typeof ComponentSimulationRoute
   ComponentsRoute: typeof ComponentsRouteWithChildren
+  ConnectRoute: typeof ConnectRoute
   LabRoute: typeof LabRouteWithChildren
   MeRoute: typeof MeRoute
   PathRoute: typeof PathRoute
   PlaygroundRoute: typeof PlaygroundRoute
   RoadmapRoute: typeof RoadmapRoute
+  RoboPlaygroundRoute: typeof RoboPlaygroundRoute
   TutorRoute: typeof TutorRoute
+  ZCircuitRoute: typeof ZCircuitRoute
+  ZprojectRoute: typeof ZprojectRoute
+  ZprojectBluetoothRcRoute: typeof ZprojectBluetoothRcRoute
+  ZprojectLineFollowingRoute: typeof ZprojectLineFollowingRoute
+  ZprojectObstacleAvoidingRoute: typeof ZprojectObstacleAvoidingRoute
   LessonLessonIdRoute: typeof LessonLessonIdRoute
   QuizChapterIdRoute: typeof QuizChapterIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/zproject-obstacle-avoiding': {
+      id: '/zproject-obstacle-avoiding'
+      path: '/zproject-obstacle-avoiding'
+      fullPath: '/zproject-obstacle-avoiding'
+      preLoaderRoute: typeof ZprojectObstacleAvoidingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zproject-line-following': {
+      id: '/zproject-line-following'
+      path: '/zproject-line-following'
+      fullPath: '/zproject-line-following'
+      preLoaderRoute: typeof ZprojectLineFollowingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zproject-bluetooth-rc': {
+      id: '/zproject-bluetooth-rc'
+      path: '/zproject-bluetooth-rc'
+      fullPath: '/zproject-bluetooth-rc'
+      preLoaderRoute: typeof ZprojectBluetoothRcRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zproject': {
+      id: '/zproject'
+      path: '/zproject'
+      fullPath: '/zproject'
+      preLoaderRoute: typeof ZprojectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/z-circuit': {
+      id: '/z-circuit'
+      path: '/z-circuit'
+      fullPath: '/z-circuit'
+      preLoaderRoute: typeof ZCircuitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tutor': {
       id: '/tutor'
       path: '/tutor'
       fullPath: '/tutor'
       preLoaderRoute: typeof TutorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robo-playground': {
+      id: '/robo-playground'
+      path: '/robo-playground'
+      fullPath: '/robo-playground'
+      preLoaderRoute: typeof RoboPlaygroundRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roadmap': {
@@ -346,11 +493,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/connect': {
+      id: '/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/components': {
       id: '/components'
       path: '/components'
       fullPath: '/components'
       preLoaderRoute: typeof ComponentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/component-simulation': {
+      id: '/component-simulation'
+      path: '/component-simulation'
+      fullPath: '/component-simulation'
+      preLoaderRoute: typeof ComponentSimulationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -503,13 +664,21 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
+  ComponentSimulationRoute: ComponentSimulationRoute,
   ComponentsRoute: ComponentsRouteWithChildren,
+  ConnectRoute: ConnectRoute,
   LabRoute: LabRouteWithChildren,
   MeRoute: MeRoute,
   PathRoute: PathRoute,
   PlaygroundRoute: PlaygroundRoute,
   RoadmapRoute: RoadmapRoute,
+  RoboPlaygroundRoute: RoboPlaygroundRoute,
   TutorRoute: TutorRoute,
+  ZCircuitRoute: ZCircuitRoute,
+  ZprojectRoute: ZprojectRoute,
+  ZprojectBluetoothRcRoute: ZprojectBluetoothRcRoute,
+  ZprojectLineFollowingRoute: ZprojectLineFollowingRoute,
+  ZprojectObstacleAvoidingRoute: ZprojectObstacleAvoidingRoute,
   LessonLessonIdRoute: LessonLessonIdRoute,
   QuizChapterIdRoute: QuizChapterIdRoute,
 }

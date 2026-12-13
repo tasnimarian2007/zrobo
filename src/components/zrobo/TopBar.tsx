@@ -1,4 +1,4 @@
-import { Flame, Gem, LogIn, Search, Menu, X, Sparkles, Info } from "lucide-react";
+import { Flame, Gem, LogIn, Search, Menu, X, Sparkles, Info, Sun, Moon } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useProgress } from "@/lib/progress";
 import { useEffect, useRef, useState } from "react";
@@ -8,9 +8,13 @@ import { NAV_ITEMS } from "./navItems";
 export function TopBar({
   customTitle,
   customCategory,
+  lightTheme = false,
+  onToggleTheme,
 }: {
   customTitle?: string;
   customCategory?: string;
+  lightTheme?: boolean;
+  onToggleTheme?: () => void;
 }) {
   const { gems, streak, userId } = useProgress();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -41,14 +45,22 @@ export function TopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-50 h-16 w-full border-b border-white/[0.07] bg-[#030610]/80 backdrop-blur-xl">
+      <header
+        className={`sticky top-0 z-50 h-16 w-full border-b backdrop-blur-xl transition-colors duration-300 ${lightTheme
+            ? "border-slate-200/80 bg-white/90 text-slate-800 shadow-[0_2px_20px_rgba(15,23,42,0.04)]"
+            : "border-white/[0.07] bg-[#030610]/80"
+          }`}
+      >
         <div className="mx-auto flex h-full w-full max-w-screen-2xl items-center justify-between px-4 sm:px-6 lg:px-8 gap-4">
           {/* Left: Brand Identity */}
           <div className="flex items-center gap-3 shrink-0">
             {/* Mobile hamburger */}
             <button
               onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-slate-900/80 text-slate-300 hover:border-cyan-500/40 hover:text-white transition-all"
+              className={`lg:hidden grid h-9 w-9 place-items-center rounded-lg border transition-all ${lightTheme
+                  ? "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 hover:text-blue-600"
+                  : "border-white/10 bg-slate-900/80 text-slate-300 hover:border-cyan-500/40 hover:text-white"
+                }`}
               aria-label="Open navigation menu"
             >
               <Menu className="h-4 w-4" />
@@ -59,109 +71,107 @@ export function TopBar({
                 <img
                   src={zroboLogo}
                   alt="ZRobo"
-                  className="h-9 w-9 rounded-xl object-cover border border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.4)] group-hover:shadow-[0_0_22px_rgba(0,240,255,0.6)] transition-all duration-300"
+                  className={`h-9 w-auto rounded-lg object-contain bg-white px-1.5 py-0.5 border transition-all duration-300 ${lightTheme
+                      ? "border-blue-500/40 shadow-[0_2px_10px_rgba(37,99,235,0.2)]"
+                      : "border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.4)] group-hover:shadow-[0_0_22px_rgba(0,240,255,0.6)]"
+                    }`}
                 />
-                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#030610] animate-pulse" />
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 animate-pulse ${lightTheme ? "ring-white" : "ring-[#030610]"
+                    }`}
+                />
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-display text-lg font-bold tracking-wider text-white">
+                  <span
+                    className={`font-display text-lg font-bold tracking-wider ${lightTheme ? "text-slate-900" : "text-white"
+                      }`}
+                  >
                     ZROBO
                   </span>
-                  <span className="rounded bg-cyan-950/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-400 border border-cyan-500/30">
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold border ${lightTheme
+                        ? "bg-blue-50 text-blue-600 border-blue-200"
+                        : "bg-cyan-950/80 text-cyan-400 border-cyan-500/30"
+                      }`}
+                  >
                     OS
                   </span>
                 </div>
-                <span className="hidden sm:block text-[11px] font-mono text-slate-400 tracking-tight">
+                <span
+                  className={`hidden sm:block text-[11px] font-mono tracking-tight ${lightTheme ? "text-slate-500" : "text-slate-400"
+                    }`}
+                >
                   Robotics Engineering & Simulation
                 </span>
               </div>
             </Link>
           </div>
 
-          {/* Center: Desktop Navigation Links with Micro-Icons */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
-            {NAV_ITEMS.map((item) => {
-              const active =
-                item.to === "/"
-                  ? pathname === "/"
-                  : pathname === item.to || pathname.startsWith(`${item.to}/`);
-              const Icon = item.icon;
-
-              if (item.isPill) {
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={`flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold transition-all duration-200 border ${
-                      active
-                        ? "border-cyan-400 bg-cyan-950/60 text-cyan-200 shadow-[0_0_16px_rgba(6,182,212,0.35)]"
-                        : "border-cyan-500/40 bg-cyan-950/30 text-cyan-300 hover:border-cyan-400 hover:bg-cyan-900/40 hover:text-white shadow-[0_0_10px_rgba(6,182,212,0.15)]"
-                    }`}
-                  >
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              }
-
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-150 ${
-                    active
-                      ? "bg-white/[0.08] text-cyan-400 font-semibold border border-cyan-500/30 shadow-[0_0_12px_rgba(6,182,212,0.15)]"
-                      : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]"
-                  }`}
-                >
-                  <Icon className={`h-3.5 w-3.5 ${active ? "text-cyan-400" : "text-slate-400"}`} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Right: Global Controls & Telemetry */}
+          {/* Right: Global Controls & Telemetry (About + User Panel stay at top) */}
           <div className="flex items-center gap-2.5 shrink-0">
+            {/* Optional Light/Dark Theme Switcher */}
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className={`grid h-8 w-8 place-items-center rounded-full border transition-all ${lightTheme
+                    ? "border-slate-200 bg-slate-100/80 text-amber-500 hover:bg-slate-200/80"
+                    : "border-white/10 bg-slate-900/80 text-cyan-300 hover:border-cyan-400"
+                  }`}
+                title={lightTheme ? "Switch to Dark Cyber Mode" : "Switch to Light Mode"}
+                aria-label="Toggle theme"
+              >
+                {lightTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+            )}
+
             {/* About the website CTA */}
             <Link
               to="/about"
-              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
-                pathname === "/about"
-                  ? "border-cyan-400 bg-cyan-950/70 text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.35)]"
-                  : "border-cyan-500/30 bg-cyan-950/30 text-cyan-300 hover:border-cyan-400 hover:bg-cyan-900/40 hover:text-white shadow-[0_0_10px_rgba(6,182,212,0.15)]"
-              }`}
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 ${lightTheme
+                  ? pathname === "/about"
+                    ? "border-blue-400 bg-blue-50 text-blue-700"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 hover:text-blue-600"
+                  : pathname === "/about"
+                    ? "border-cyan-400 bg-cyan-950/70 text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.35)]"
+                    : "border-cyan-500/30 bg-cyan-950/30 text-cyan-300 hover:border-cyan-400 hover:bg-cyan-900/40 hover:text-white shadow-[0_0_10px_rgba(6,182,212,0.15)]"
+                }`}
               title="About the website, learning guide, and the developer"
             >
-              <Info className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+              <Info className={`h-3.5 w-3.5 shrink-0 ${lightTheme ? "text-blue-600" : "text-cyan-400"}`} />
               <span className="hidden sm:inline">About the website</span>
               <span className="sm:hidden">About</span>
             </Link>
 
             {/* Telemetry Stat Pills */}
-            <AnimatedStat icon={<Flame className="h-3.5 w-3.5" />} value={streak} type="amber" label="Streak" />
-            <AnimatedStat icon={<Gem className="h-3.5 w-3.5" />} value={gems} type="cyan" label="XP Gems" />
+            <AnimatedStat icon={<Flame className="h-3.5 w-3.5" />} value={streak} type="amber" label="Streak" lightTheme={lightTheme} />
+            <AnimatedStat icon={<Gem className="h-3.5 w-3.5" />} value={gems} type="cyan" label="XP Gems" lightTheme={lightTheme} />
 
             {/* Auth / Profile CTA */}
             {userId ? (
               <Link
                 to="/me"
-                className="flex items-center gap-2 rounded-lg border border-cyan-500/30 bg-slate-900/80 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-400 hover:text-white transition-all shadow-[0_0_12px_rgba(6,182,212,0.15)]"
+                className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all ${lightTheme
+                    ? "border-slate-200 bg-white text-slate-800 hover:border-blue-400 shadow-sm"
+                    : "border-cyan-500/30 bg-slate-900/80 text-slate-200 hover:border-cyan-400 hover:text-white shadow-[0_0_12px_rgba(6,182,212,0.15)]"
+                  }`}
                 title="Open User Panel & Profile Settings"
               >
                 {profileAvatar ? (
                   <img
                     src={profileAvatar}
                     alt={profileName}
-                    className="h-5 w-5 rounded-full object-cover border border-cyan-400/60"
+                    className={`h-5 w-5 rounded-full object-cover border ${lightTheme ? "border-blue-400" : "border-cyan-400/60"
+                      }`}
                   />
                 ) : (
-                  <div className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 text-[10px] font-extrabold text-[#030610]">
+                  <div
+                    className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-extrabold ${lightTheme
+                        ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white"
+                        : "bg-gradient-to-br from-cyan-400 to-blue-600 text-[#030610]"
+                      }`}
+                  >
                     {profileName ? profileName[0].toUpperCase() : "U"}
                   </div>
                 )}
@@ -170,10 +180,14 @@ export function TopBar({
             ) : (
               <Link
                 to="/auth"
-                className="btn-neon-primary flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold"
+                className={
+                  lightTheme
+                    ? "flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-1.5 text-xs font-bold text-white shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:brightness-110 transition-all"
+                    : "btn-neon-primary flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold"
+                }
               >
                 <LogIn className="h-3.5 w-3.5" />
-                <span>User Sign In</span>
+                <span>Get Started</span>
               </Link>
             )}
           </div>
@@ -194,7 +208,7 @@ export function TopBar({
                 <img
                   src={zroboLogo}
                   alt="ZRobo"
-                  className="h-8 w-8 rounded-lg object-cover border border-cyan-500/40 shadow-[0_0_12px_rgba(6,182,212,0.3)]"
+                  className="h-8 w-auto rounded-lg object-contain bg-white px-1.5 py-0.5 border border-cyan-500/40 shadow-[0_0_12px_rgba(6,182,212,0.3)]"
                 />
                 <div>
                   <div className="font-display text-sm font-bold tracking-wider text-white">
@@ -224,11 +238,10 @@ export function TopBar({
                     key={item.to}
                     to={item.to}
                     onClick={() => setMobileDrawerOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
-                      active
+                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${active
                         ? "bg-cyan-950/50 text-cyan-300 border border-cyan-500/30 shadow-[0_0_15px_rgba(6,182,212,0.2)]"
                         : "text-slate-400 hover:bg-white/[0.04] hover:text-white border border-transparent"
-                    }`}
+                      }`}
                   >
                     <Icon className={`h-4 w-4 shrink-0 ${active ? "text-cyan-400" : "text-slate-400"}`} />
                     <span>{item.label}</span>
@@ -244,11 +257,10 @@ export function TopBar({
               <Link
                 to="/about"
                 onClick={() => setMobileDrawerOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
-                  pathname === "/about"
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${pathname === "/about"
                     ? "bg-cyan-950/50 text-cyan-300 border border-cyan-500/30 shadow-[0_0_15px_rgba(6,182,212,0.2)]"
                     : "text-slate-400 hover:bg-white/[0.04] hover:text-white border border-transparent"
-                }`}
+                  }`}
               >
                 <Info className="h-4 w-4 shrink-0 text-cyan-400" />
                 <span>About the website</span>
@@ -278,11 +290,13 @@ function AnimatedStat({
   value,
   type,
   label,
+  lightTheme = false,
 }: {
   icon: React.ReactNode;
   value: number;
   type: "amber" | "cyan";
   label: string;
+  lightTheme?: boolean;
 }) {
   const [display, setDisplay] = useState(0);
   const prevRef = useRef(0);
@@ -314,11 +328,14 @@ function AnimatedStat({
 
   return (
     <div
-      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold font-mono border transition-all ${
-        isAmber
-          ? "border-amber-500/30 bg-amber-950/30 text-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.15)]"
-          : "border-cyan-500/30 bg-cyan-950/30 text-cyan-300 shadow-[0_0_10px_rgba(6,182,212,0.15)]"
-      }`}
+      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold font-mono border transition-all ${lightTheme
+          ? isAmber
+            ? "border-amber-200 bg-amber-50 text-amber-700"
+            : "border-blue-200 bg-blue-50 text-blue-700"
+          : isAmber
+            ? "border-amber-500/30 bg-amber-950/30 text-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.15)]"
+            : "border-cyan-500/30 bg-cyan-950/30 text-cyan-300 shadow-[0_0_10px_rgba(6,182,212,0.15)]"
+        }`}
       title={`${label}: ${display}`}
     >
       {icon}

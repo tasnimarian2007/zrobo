@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sensei Zoro's Robot Class</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6f3ee;--ink:#17302b;--board:#1d3b3a;--chalk:#f2f7f1;--accent:#f26b5b;--gold:#f0b429;--card:#fff;box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:500}
+main{height:100%;max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
+h1{font-size:1.35rem;margin:0 0 6px;font-weight:700}
+.stage{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--ink);background:#dff1ea}
+.stage svg{display:block;width:100%;height:auto}
+.bubble{position:absolute;left:2%;top:4%;width:56%;background:#fff;color:#17302b;border:3px solid #17302b;border-radius:18px;padding:10px 14px;font-size:clamp(.85rem,2.4vw,1.05rem);line-height:1.25;min-height:3.4em}
+.bubble:after{content:"";position:absolute;right:-18px;top:40%;border:10px solid transparent;border-left:16px solid #17302b}
+.qb{position:absolute;background:#fff;color:#17302b;border:2px solid #17302b;border-radius:14px;padding:4px 10px;font-size:clamp(.7rem,1.9vw,.9rem);max-width:34%;display:none}
+.name{position:absolute;right:2%;top:3%;background:var(--gold);color:#17302b;border:2px solid #17302b;border-radius:10px;padding:0 10px;font-weight:700;font-size:.9rem}
+canvas{display:block;width:100%;height:auto;background:var(--board);border-radius:14px;border:3px solid var(--ink);margin-top:8px;touch-action:manipulation}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 16px;cursor:pointer;min-height:40px}
+button.alt{background:var(--card);color:var(--ink)}
+button:focus-visible,canvas:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex:1;justify-content:center}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:var(--card);padding:0;min-height:0}
+.dot.on{background:var(--gold)}
+.tools{display:none;gap:10px;align-items:center;margin-top:6px;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:6px 12px}
+.tools input{flex:1}
+.hint{font-size:.88rem;margin:4px 2px;opacity:.85}
+.talk{animation:talk .22s infinite alternate}
+@keyframes talk{to{transform:scaleY(.35)}}
+#zarm{transform-origin:588px 175px;animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{50%{transform:rotate(-14deg)}}
+.stu{cursor:pointer}.stu:focus-visible{outline:3px solid var(--gold)}
+.bob{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Sensei Zoro’s Robot Class</h1>
+<div class="stage">
+<svg viewBox="0 0 800 330" role="img" aria-label="Classroom with Sensei Zoro and two students">
+<rect width="800" height="330" fill="#dff1ea"/>
+<rect y="250" width="800" height="80" fill="#b98a5e"/>
+<rect y="250" width="800" height="6" fill="#8d6540"/>
+<rect x="30" y="30" width="90" height="70" rx="6" fill="#bfe3f2" stroke="#17302b" stroke-width="3"/><path d="M75 30v70M30 65h90" stroke="#17302b" stroke-width="3"/>
+<g id="zoro">
+<g class="bob">
+<rect x="610" y="205" width="22" height="55" rx="8" fill="#2b3a67"/><rect x="648" y="205" width="22" height="55" rx="8" fill="#2b3a67"/>
+<rect x="602" y="252" width="36" height="12" rx="6" fill="#17302b"/><rect x="644" y="252" width="36" height="12" rx="6" fill="#17302b"/>
+<rect x="596" y="130" width="90" height="90" rx="22" fill="#2b3a67" stroke="#17302b" stroke-width="3"/>
+<path d="M641 130l-14 40 14 8 14-8z" fill="#fff"/>
+<rect x="598" y="190" width="86" height="10" fill="#f0b429"/>
+<g id="zarm"><rect x="560" y="170" width="46" height="16" rx="8" fill="#2b3a67" stroke="#17302b" stroke-width="3"/><circle cx="556" cy="178" r="10" fill="#f6c9a0" stroke="#17302b" stroke-width="3"/><rect x="520" y="173" width="12" height="4" fill="#8d6540" transform="rotate(-20 520 175)"/><path d="M480 150L560 176" stroke="#8d6540" stroke-width="5" stroke-linecap="round"/></g>
+<rect x="676" y="170" width="30" height="16" rx="8" fill="#2b3a67" stroke="#17302b" stroke-width="3"/>
+<circle cx="641" cy="95" r="42" fill="#f6c9a0" stroke="#17302b" stroke-width="3"/>
+<path d="M597 90c-4-40 30-58 56-52 30-4 52 22 46 50-10-22-30-26-50-24-22 2-40 8-52 26z" fill="#3f9e4d" stroke="#17302b" stroke-width="3"/>
+<path d="M600 80l8-30 14 22 12-30 12 28 14-22 8 30z" fill="#3f9e4d" stroke="#17302b" stroke-width="3"/>
+<rect x="598" y="78" width="86" height="12" fill="#f26b5b" stroke="#17302b" stroke-width="3"/>
+<g fill="none" stroke="#17302b" stroke-width="3"><circle cx="627" cy="102" r="11"/><circle cx="655" cy="102" r="11"/><path d="M638 102h6"/></g>
+<circle cx="627" cy="102" r="3.5" fill="#17302b"/><circle cx="655" cy="102" r="3.5" fill="#17302b"/>
+<ellipse id="mouth" cx="641" cy="124" rx="9" ry="6" fill="#8a2d2d" stroke="#17302b" stroke-width="2.5" style="transform-box:fill-box;transform-origin:center"/>
+</g></g>
+<g class="stu" id="s1" tabindex="0" role="button" aria-label="Student Mika: ask a question"><g class="bob">
+<rect x="70" y="190" width="150" height="14" rx="4" fill="#8d6540" stroke="#17302b" stroke-width="3"/><rect x="85" y="204" width="10" height="56" fill="#8d6540"/><rect x="195" y="204" width="10" height="56" fill="#8d6540"/>
+<rect x="105" y="140" width="80" height="54" rx="16" fill="#f26b5b" stroke="#17302b" stroke-width="3"/>
+<circle cx="145" cy="108" r="34" fill="#e8b48a" stroke="#17302b" stroke-width="3"/>
+<path d="M111 108c-6-40 26-48 36-44 24-4 38 22 32 46-6-18-20-26-36-24-16 0-26 8-32 22z" fill="#2d2a3e" stroke="#17302b" stroke-width="3"/>
+<circle cx="132" cy="112" r="4" fill="#17302b"/><circle cx="158" cy="112" r="4" fill="#17302b"/><path d="M135 126q10 8 20 0" fill="none" stroke="#17302b" stroke-width="3" stroke-linecap="round"/></g></g>
+<g class="stu" id="s2" tabindex="0" role="button" aria-label="Student Taro: ask a question"><g class="bob" style="animation-delay:-1s">
+<rect x="270" y="190" width="150" height="14" rx="4" fill="#8d6540" stroke="#17302b" stroke-width="3"/><rect x="285" y="204" width="10" height="56" fill="#8d6540"/><rect x="395" y="204" width="10" height="56" fill="#8d6540"/>
+<rect x="305" y="140" width="80" height="54" rx="16" fill="#f0b429" stroke="#17302b" stroke-width="3"/>
+<circle cx="345" cy="108" r="34" fill="#f6c9a0" stroke="#17302b" stroke-width="3"/>
+<path d="M311 100c4-30 30-34 44-30 18 2 28 14 24 30-14-12-34-14-68 0z" fill="#b5651d" stroke="#17302b" stroke-width="3"/>
+<circle cx="332" cy="112" r="4" fill="#17302b"/><circle cx="358" cy="112" r="4" fill="#17302b"/><ellipse cx="345" cy="127" rx="6" ry="4" fill="#8a2d2d" stroke="#17302b" stroke-width="2"/></g></g>
+</svg>
+<div class="name">Sensei Zoro</div>
+<div class="bubble" id="say" aria-live="polite"></div>
+<div class="qb" id="qb"></div>
+</div>
+<canvas id="cv" width="800" height="320" tabindex="0" aria-label="Lesson board"></canvas>
+<div class="tools" id="tools"><label for="thr">Turn when closer than <b id="tv">60</b> px</label><input id="thr" type="range" min="25" max="120" value="60"><button class="alt" id="clr">Clear obstacles</button></div>
+<p class="hint" id="hint"></p>
+<div class="bar"><button class="alt" id="prev">Back</button><div class="dots" id="dots"></div><button class="alt" id="again">Say it again</button><button id="next">Next lesson</button></div>
+<p class="hint">Tip: tap a student to hear their question.</p>
+</main>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=800,H=320;
+const P=[
+{n:'Arduino Uno',x:50,y:40,w:150,h:90,c:'#2a8fa8',d:'The Arduino is the brain. It reads the sensor and decides which way to drive.'},
+{n:'Ultrasonic sensor',x:320,y:30,w:170,h:70,c:'#e0a526',d:'The ultrasonic sensor sends a sound ping and times the echo. That tells us how far away a wall is.'},
+{n:'Motor driver',x:320,y:160,w:170,h:80,c:'#d9534f',d:'The motor driver is the muscle. The Arduino is too weak to run motors directly, so the driver does it.'},
+{n:'Two DC motors',x:590,y:160,w:170,h:80,c:'#6a8f3a',d:'Two motors, one per wheel. Spin them the same way to go straight, or opposite ways to turn.'},
+{n:'Battery pack',x:50,y:180,w:150,h:70,c:'#7a5ab8',d:'The battery pack gives the motors power. Use 7 to 9 volts.'}];
+const W_=[[1,0,'Trig D9, Echo D10, 5V, GND'],[0,2,'D5 to D8 to IN1-IN4'],[2,3,'OUT1 to OUT4'],[4,2,'+ and −']];
+const CODE=['long d = readDistance();','if (d < threshold) {','  stop();','  turnRight();','} else {','  driveForward();','}'];
+const CODEX=['Ask the sensor how far the nearest thing is.','Is something closer than our limit?','Yes: stop so we do not crash.','Then spin in place until the path clears.','Otherwise...','...keep driving straight.','That loop repeats many times a second.'];
+const steps=[
+{say:'Hello, class! Today we build a robot that drives around without bumping into anything. It sees with sound!',q:['Does it really see?','Not like eyes. It listens for echoes, like a bat.'],h:'Watch the robot ping its surroundings.'},
+{say:'First, meet the parts. Tap each one on the board and I will tell you its job.',q:['Why not just use bumper switches?','A bumper only knows after a crash. The sensor warns us early.'],h:'Tap a part on the board.'},
+{say:'Now the wiring. Follow the lines: sensor to Arduino, Arduino to driver, driver to motors, and power to the driver.',q:['What if I mix up Trig and Echo?','The robot will think everything is far away. Swap them back.'],h:'Wires draw themselves. Replay with “Say it again”.'},
+{say:'Now the code. It is just one decision, repeated. Tap a line to see what it means, and slide the limit.',q:['What number should the limit be?','Start near 20 cm and test. Too small and it crashes, too large and it never gets close.'],h:'Tap a code line. Move the slider.',tools:1},
+{say:'Time to test! Tap the arena to drop obstacles. Change the limit and watch how the robot behaves.',q:['It spins forever in a corner!','Add a random turn direction or back up first. Good catch.'],h:'Tap the arena to add obstacles.',tools:1}];
+let cur=0,sel=-1,codeI=0,wp=0,tick=0,tm;
+const $=id=>document.getElementById(id);
+const say=$('say'),mouth=$('mouth');
+function speak(t){clearInterval(tm);say.textContent='';let i=0;mouth.classList.add('talk');tm=setInterval(()=>{say.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(tm);mouth.classList.remove('talk')}},22)}
+function go(n){cur=Math.max(0,Math.min(steps.length-1,n));sel=-1;wp=0;codeI=0;speak(steps[cur].say);$('hint').textContent=steps[cur].h;$('tools').style.display=steps[cur].tools?'flex':'none';$('prev').disabled=cur==0;$('next').disabled=cur==steps.length-1;[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i==cur));if(cur==4)resetSim();$('qb').style.display='none'}
+steps.forEach((s,i)=>{const b=document.createElement('button');b.className='dot';b.setAttribute('aria-label','Lesson '+(i+1));b.onclick=()=>go(i);$('dots').appendChild(b)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('again').onclick=()=>{wp=0;speak(steps[cur].say)};
+function ask(el){const qb=$('qb');const s=steps[cur];qb.textContent=s.q[0];qb.style.display='block';const r=el.getBoundingClientRect(),p=el.closest('.stage').getBoundingClientRect();qb.style.left=((r.left-p.left)/p.width*100)+'%';qb.style.top='46%';setTimeout(()=>{speak(s.q[1]);qb.style.display='none'},1800)}
+['s1','s2'].forEach(id=>{const e=$(id);e.onclick=()=>ask(e);e.onkeydown=k=>{if(k.key=='Enter'||k.key==' '){k.preventDefault();ask(e)}}});
+const thr=$('thr');thr.oninput=()=>$('tv').textContent=thr.value;
+let obs,rb;
+function resetSim(){obs=[{x:300,y:110,r:28},{x:520,y:220,r:34},{x:650,y:80,r:22}];rb={x:100,y:160,a:0}}
+resetSim();$('clr').onclick=()=>{obs=[]};
+function sense(){for(let d=0;d<=200;d+=3){const x=rb.x+Math.cos(rb.a)*d,y=rb.y+Math.sin(rb.a)*d;if(x<8||x>W-8||y<8||y>H-8)return d;for(const o of obs)if(Math.hypot(x-o.x,y-o.y)<o.r)return d}return 200}
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.onclick=e=>{const[x,y]=pos(e);if(cur==1){sel=P.findIndex(p=>x>p.x&&x<p.x+p.w&&y>p.y&&y<p.y+p.h);if(sel>=0)speak(P[sel].d)}
+else if(cur==3){const i=Math.floor((y-40)/36);if(i>=0&&i<CODE.length){codeI=i;speak(CODEX[i])}}
+else if(cur==4){obs.push({x,y,r:18+Math.random()*16})}};
+function box(p,hl){ctx.fillStyle=p.c;ctx.strokeStyle=hl?'#f0b429':'#f2f7f1';ctx.lineWidth=hl?5:3;ctx.beginPath();ctx.roundRect(p.x,p.y,p.w,p.h,12);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='700 18px "Baloo 2",sans-serif';ctx.textAlign='center';ctx.fillText(p.n,p.x+p.w/2,p.y+p.h/2+6)}
+function robot(x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#f0b429';ctx.strokeStyle='#f2f7f1';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-16,-14,32,28,6);ctx.fill();ctx.stroke();ctx.fillStyle='#17302b';ctx.fillRect(-10,-19,16,6);ctx.fillRect(-10,13,16,6);ctx.fillStyle='#f26b5b';ctx.fillRect(10,-8,6,16);ctx.restore()}
+function draw(){tick++;ctx.clearRect(0,0,W,H);ctx.textAlign='left';
+if(cur==0){const a=Math.sin(tick/30)*0.7,x=140,y=160;for(let k=0;k<3;k++){const r=((tick/2+k*30)%90);ctx.strokeStyle='rgba(240,180,41,'+(1-r/90)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,20+r*2.4,a-0.5,a+0.5);ctx.stroke()}
+ctx.fillStyle='#d9534f';ctx.beginPath();ctx.arc(600,160,40,0,7);ctx.fill();ctx.fillStyle='#f2f7f1';ctx.font='700 18px "Baloo 2",sans-serif';ctx.textAlign='center';ctx.fillText('wall',600,166);ctx.fillText('ping goes out, echo comes back',400,40);robot(x,y,a)}
+else if(cur==1){P.forEach((p,i)=>box(p,i==sel));ctx.fillStyle='#f2f7f1';ctx.font='500 16px "Baloo 2",sans-serif';ctx.textAlign='left';ctx.fillText(sel<0?'Tap a part to learn its job':P[sel].n,50,296)}
+else if(cur==2){wp=Math.min(1,wp+0.008);P.forEach(p=>box(p,0));ctx.font='500 15px "Baloo 2",sans-serif';W_.forEach((w,i)=>{const t=Math.max(0,Math.min(1,wp*4-i)),a=P[w[0]],b=P[w[1]],ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;ctx.strokeStyle=['#f0b429','#6fd3c0','#f26b5b','#c7a8ff'][i];ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+(bx-ax)*t,ay+(by-ay)*t);ctx.stroke();if(t>=1){ctx.fillStyle='#17302b';const m=ctx.measureText(w[2]).width;ctx.fillRect((ax+bx)/2-m/2-4,(ay+by)/2-14,m+8,20);ctx.fillStyle='#f2f7f1';ctx.textAlign='center';ctx.fillText(w[2],(ax+bx)/2,(ay+by)/2+2)}})}
+else if(cur==3){if(tick%90==0)codeI=(codeI+1)%CODE.length;ctx.textAlign='left';ctx.font='500 22px ui-monospace,Menlo,monospace';CODE.forEach((l,i)=>{if(i==codeI){ctx.fillStyle='rgba(240,180,41,.25)';ctx.fillRect(30,40+i*36,520,34)}ctx.fillStyle=i==codeI?'#f0b429':'#f2f7f1';ctx.fillText(l.replace('threshold',thr.value),44,64+i*36)});ctx.font='700 18px "Baloo 2",sans-serif';ctx.fillStyle='#6fd3c0';ctx.fillText('loop() runs forever',590,70);ctx.fillStyle='#f2f7f1';ctx.font='500 16px "Baloo 2",sans-serif';ctx.fillText('limit = '+thr.value+' px',590,100)}
+else{const t=+thr.value;const d=sense();if(d<t)rb.a+=0.06;else{rb.x+=Math.cos(rb.a)*1.8;rb.y+=Math.sin(rb.a)*1.8}rb.x=Math.max(14,Math.min(W-14,rb.x));rb.y=Math.max(14,Math.min(H-14,rb.y));
+obs.forEach(o=>{ctx.fillStyle='#d9534f';ctx.strokeStyle='#f2f7f1';ctx.lineWidth=3;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();ctx.stroke()});
+ctx.strokeStyle=d<t?'#f26b5b':'#6fd3c0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(rb.x,rb.y);ctx.lineTo(rb.x+Math.cos(rb.a)*d,rb.y+Math.sin(rb.a)*d);ctx.stroke();
+ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(240,180,41,.7)';ctx.beginPath();ctx.arc(rb.x,rb.y,t,rb.a-0.5,rb.a+0.5);ctx.stroke();ctx.setLineDash([]);robot(rb.x,rb.y,rb.a);
+ctx.fillStyle='#f2f7f1';ctx.font='700 18px "Baloo 2",sans-serif';ctx.textAlign='left';ctx.fillText(d<t?'Obstacle! Turning':'Path clear. Driving',14,26)}
+requestAnimationFrame(draw)}
+go(0);draw();
+</script>
+</body>
+</html>

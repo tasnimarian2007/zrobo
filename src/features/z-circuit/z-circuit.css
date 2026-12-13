@@ -1,0 +1,23 @@
+/* Scoped workbench styles for Z Circuit Simulation */
+.z-circuit-root {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.z-circuit-root code,
+.z-circuit-root pre,
+.z-circuit-root .font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.canvas-grid-light {
+  background-color: #f4f6f9;
+  background-image: radial-gradient(circle, rgba(100, 116, 139, 0.24) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.canvas-grid-dark {
+  background-color: #0b1120;
+  background-image: radial-gradient(circle, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 20px 20px;
+}

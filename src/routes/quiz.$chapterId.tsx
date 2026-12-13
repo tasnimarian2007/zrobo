@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { CURRICULUM } from "@/data/curriculum";
 import { generateChapterQuiz, type QuizQuestion } from "@/lib/quiz.functions";
 import { useProgress } from "@/lib/progress";
+import { recordQuizBonusIfEligible } from "@/lib/telemetry";
 import { useQuizBadges } from "@/lib/quizBadges";
 import { AppShell } from "@/components/zrobo/AppShell";
 import { Confetti } from "@/components/zrobo/Confetti";
@@ -147,6 +148,7 @@ function QuizPage() {
       });
       setTriggerConfetti(true);
     }
+    recordQuizBonusIfEligible(id, score, questions.length);
   }
 
   return (

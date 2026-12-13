@@ -11,7 +11,9 @@ import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { GridBackground } from "@/components/zrobo/GridBackground";
 import { PageTransition } from "@/components/zrobo/PageTransition";
+import { ZRoboIntroPopup, triggerZRoboIntroAfterAuth } from "@/components/zrobo/ZRoboIntroPopup";
 import { supabase } from "@/integrations/supabase/client";
+import { recordActiveTime } from "@/lib/telemetry";
 
 import appCss from "../styles.css?url";
 
@@ -140,6 +142,8 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthListener />
+      <TelemetryTracker />
+      <ZRoboIntroPopup />
       <GridBackground />
       <PageTransition>
         <Outlet />
@@ -155,7 +159,11 @@ function AuthListener() {
   useEffect(() => {
     try {
       const { data } = supabase.auth.onAuthStateChange((event) => {
-        if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        if (event === "SIGNED_IN") {
+          triggerZRoboIntroAfterAuth();
+          router.invalidate();
+          qc.invalidateQueries();
+        } else if (event === "SIGNED_OUT") {
           router.invalidate();
           qc.invalidateQueries();
         }
@@ -166,5 +174,22 @@ function AuthListener() {
       return () => {};
     }
   }, [router, qc]);
+  return null;
+}
+
+function TelemetryTracker() {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    recordActiveTime(window.location.pathname, 1);
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        recordActiveTime(window.location.pathname, 10);
+      }
+    }, 10000);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
   return null;
 }
