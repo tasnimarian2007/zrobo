@@ -21,6 +21,7 @@ import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as PathRouteImport } from './routes/path'
 import { Route as MeRouteImport } from './routes/me'
 import { Route as LabRouteImport } from './routes/lab'
+import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as ComponentsRouteImport } from './routes/components'
 import { Route as ComponentSimulationRouteImport } from './routes/component-simulation'
@@ -99,6 +100,11 @@ const MeRoute = MeRouteImport.update({
 const LabRoute = LabRouteImport.update({
   id: '/lab',
   path: '/lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsRoute = DocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConnectRoute = ConnectRouteImport.update({
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/component-simulation': typeof ComponentSimulationRoute
   '/components': typeof ComponentsRouteWithChildren
   '/connect': typeof ConnectRoute
+  '/docs': typeof DocsRoute
   '/lab': typeof LabRouteWithChildren
   '/me': typeof MeRoute
   '/path': typeof PathRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/component-simulation': typeof ComponentSimulationRoute
   '/connect': typeof ConnectRoute
+  '/docs': typeof DocsRoute
   '/me': typeof MeRoute
   '/path': typeof PathRoute
   '/playground': typeof PlaygroundRoute
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   '/component-simulation': typeof ComponentSimulationRoute
   '/components': typeof ComponentsRouteWithChildren
   '/connect': typeof ConnectRoute
+  '/docs': typeof DocsRoute
   '/lab': typeof LabRouteWithChildren
   '/me': typeof MeRoute
   '/path': typeof PathRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
     | '/component-simulation'
     | '/components'
     | '/connect'
+    | '/docs'
     | '/lab'
     | '/me'
     | '/path'
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/component-simulation'
     | '/connect'
+    | '/docs'
     | '/me'
     | '/path'
     | '/playground'
@@ -358,6 +369,7 @@ export interface FileRouteTypes {
     | '/component-simulation'
     | '/components'
     | '/connect'
+    | '/docs'
     | '/lab'
     | '/me'
     | '/path'
@@ -391,6 +403,7 @@ export interface RootRouteChildren {
   ComponentSimulationRoute: typeof ComponentSimulationRoute
   ComponentsRoute: typeof ComponentsRouteWithChildren
   ConnectRoute: typeof ConnectRoute
+  DocsRoute: typeof DocsRoute
   LabRoute: typeof LabRouteWithChildren
   MeRoute: typeof MeRoute
   PathRoute: typeof PathRoute
@@ -491,6 +504,13 @@ declare module '@tanstack/react-router' {
       path: '/lab'
       fullPath: '/lab'
       preLoaderRoute: typeof LabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/connect': {
@@ -667,6 +687,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComponentSimulationRoute: ComponentSimulationRoute,
   ComponentsRoute: ComponentsRouteWithChildren,
   ConnectRoute: ConnectRoute,
+  DocsRoute: DocsRoute,
   LabRoute: LabRouteWithChildren,
   MeRoute: MeRoute,
   PathRoute: PathRoute,

@@ -1,4 +1,4 @@
-import { Flame, Gem, LogIn, Search, Menu, X, Sparkles, Info, Sun, Moon } from "lucide-react";
+import { Flame, Gem, LogIn, Search, Menu, X, Sparkles, Info, BookOpen, Sun, Moon } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useProgress } from "@/lib/progress";
 import { useEffect, useRef, useState } from "react";
@@ -125,6 +125,23 @@ export function TopBar({
                 {lightTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
             )}
+
+            {/* Technical Docs CTA */}
+            <Link
+              to="/docs"
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 ${lightTheme
+                  ? pathname === "/docs"
+                    ? "border-blue-400 bg-blue-50 text-blue-700"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 hover:text-blue-600"
+                  : pathname === "/docs"
+                    ? "border-cyan-400 bg-cyan-950/70 text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.35)]"
+                    : "border-cyan-500/30 bg-cyan-950/30 text-cyan-300 hover:border-cyan-400 hover:bg-cyan-900/40 hover:text-white shadow-[0_0_10px_rgba(6,182,212,0.15)]"
+                }`}
+              title="Technical Whitepaper & Architecture Docs"
+            >
+              <BookOpen className={`h-3.5 w-3.5 shrink-0 ${lightTheme ? "text-blue-600" : "text-cyan-400"}`} />
+              <span className="hidden md:inline">Docs</span>
+            </Link>
 
             {/* About the website CTA */}
             <Link
