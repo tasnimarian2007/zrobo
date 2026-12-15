@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { recordActiveTime } from "@/lib/telemetry";
 
 import appCss from "../styles.css?url";
+import zroboLogo from "@/assets/zrobo-logo.jpeg";
 
 function NotFoundComponent() {
   return (
@@ -102,6 +103,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      {
+        rel: "icon",
+        type: "image/jpeg",
+        href: zroboLogo,
+      },
+      {
+        rel: "apple-touch-icon",
+        href: zroboLogo,
+      },
       {
         rel: "canonical",
         href: "https://zrobo.tasnimarian.workers.dev/",
