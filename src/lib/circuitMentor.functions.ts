@@ -81,34 +81,49 @@ CURRENT MODE (${data.mode}): ${modeNote}`;
       recentHistory ? `RECENT_HISTORY:\n${recentHistory}\n\n` : ""
     }STUDENT_REQUEST:\n${data.prompt}`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: "user", parts: [{ text: userMessage }] }],
-          generationConfig: { temperature: 0.35, maxOutputTokens: 900 },
-        }),
-      },
-    );
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"];
+    const requestBody = JSON.stringify({
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      contents: [{ role: "user", parts: [{ text: userMessage }] }],
+      generationConfig: { temperature: 0.35, maxOutputTokens: 900 },
+    });
 
-    const payload = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      error?: { message?: string };
-    };
+    let lastError = "Gemini API error";
+    for (const model of models) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: requestBody,
+        },
+      );
 
-    if (!res.ok) {
-      throw new Error(payload.error?.message || `Gemini API error (${res.status})`);
+      const payload = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        error?: { message?: string };
+      };
+
+      if (res.ok) {
+        const reply =
+          payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+          "I inspected your circuit, but could not generate a response. Please try again.";
+
+        return {
+          reply,
+          revision: (data.aiContext as { revision?: string }).revision,
+        };
+      }
+
+      lastError = payload.error?.message || `Gemini API error (${res.status})`;
+      const isTransient =
+        res.status === 503 ||
+        res.status === 429 ||
+        /high demand|overloaded|unavailable/i.test(lastError);
+      if (!isTransient) {
+        throw new Error(lastError);
+      }
     }
 
-    const reply =
-      payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-      "I inspected your circuit, but could not generate a response. Please try again.";
-
-    return {
-      reply,
-      revision: (data.aiContext as { revision?: string }).revision,
-    };
+    throw new Error(lastError);
   });
