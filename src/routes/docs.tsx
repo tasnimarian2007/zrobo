@@ -45,25 +45,29 @@ const STACK_LAYERS = [
   {
     layer: "3D, Canvas & Visualization",
     tech: "Three.js (WebGL), HTML5 Canvas 2D, SVG Vector Hardware, Recharts, Motion",
-    files: "src/features/robo-playground/render/, src/features/component-simulation/scene/, UserTelemetrySection.tsx",
+    files:
+      "src/features/robo-playground/render/, src/features/component-simulation/scene/, UserTelemetrySection.tsx",
     why: "Hardware-accelerated 3D arenas, isometric breadboards, and live Line/Pie telemetry charts.",
   },
   {
     layer: "AI & Serverless RPCs",
     tech: "Google Gemini 2.5 Flash API via TanStack createServerFn (dual encrypted keys)",
-    files: "src/lib/tutor.functions.ts, src/lib/circuitMentor.functions.ts, src/lib/quiz.functions.ts, src/lib/serverEnv.ts",
+    files:
+      "src/lib/tutor.functions.ts, src/lib/circuitMentor.functions.ts, src/lib/quiz.functions.ts, src/lib/serverEnv.ts",
     why: "Sub-second multimodal vision/file inspection and breadboard debugging with zero exposed keys.",
   },
   {
     layer: "Databases & Auth",
     tech: "Supabase PostgreSQL, Firebase (Auth, Cloud Firestore, Storage), LocalStorage",
-    files: "src/integrations/supabase/, src/features/zrobo-connect/lib/firebase.ts, src/lib/telemetry.ts",
+    files:
+      "src/integrations/supabase/, src/features/zrobo-connect/lib/firebase.ts, src/lib/telemetry.ts",
     why: "Stores academy XP/badges, powers ZRobo Connect real-time community, and persists monthly telemetry.",
   },
   {
     layer: "Edge Cloud & Testing",
     tech: "Cloudflare Workers (V8 Isolates), Wrangler, Vitest (32 tests / 5 suites)",
-    files: "wrangler.jsonc, src/server.ts, src/features/robo-playground/__tests__/, src/lib/__tests__/",
+    files:
+      "wrangler.jsonc, src/server.ts, src/features/robo-playground/__tests__/, src/lib/__tests__/",
     why: "300+ global edge nodes with sub-50ms latency and unit-tested physics/kinematics.",
   },
 ];
@@ -75,7 +79,8 @@ const LANGUAGES = [
   },
   {
     name: "HTML5 & CSS3 (.html / .css)",
-    scope: "Tailwind CSS v4 tokens, GlassySidebar.css, 3D Circular galleries, standalone Canvas sandboxes",
+    scope:
+      "Tailwind CSS v4 tokens, GlassySidebar.css, 3D Circular galleries, standalone Canvas sandboxes",
   },
   {
     name: "JavaScript (.js / .mjs)",
@@ -238,9 +243,7 @@ function DocsPage() {
                       {row.layer}
                     </td>
                     <td className="px-4 py-3 text-white">{row.tech}</td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-slate-400">
-                      {row.files}
-                    </td>
+                    <td className="px-4 py-3 font-mono text-[11px] text-slate-400">{row.files}</td>
                     <td className="px-4 py-3 text-slate-300">{row.why}</td>
                   </tr>
                 ))}
@@ -337,8 +340,8 @@ function DocsPage() {
               <li>
                 <strong>Dual Encrypted Worker Secrets:</strong>{" "}
                 <code className="text-cyan-300">GEMINI_API_KEY</code> powers Multimodal AI Tutor,
-                while <code className="text-cyan-300">GEMINI_CIRCUIT_API_KEY</code> powers Z
-                Circuit Mentor &amp; AI Quizzes via Cloudflare Worker encrypted secrets.
+                while <code className="text-cyan-300">GEMINI_CIRCUIT_API_KEY</code> powers Z Circuit
+                Mentor &amp; AI Quizzes via Cloudflare Worker encrypted secrets.
               </li>
               <li>
                 <strong>Deterministic Grounding:</strong> Student Arduino code is treated strictly
@@ -371,8 +374,8 @@ function DocsPage() {
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>
-                  <strong>Production Edge Build:</strong> Full client + Cloudflare Worker SSR
-                  bundle deployed to <code>zrobo.tasnimarian.workers.dev</code>.
+                  <strong>Production Edge Build:</strong> Full client + Cloudflare Worker SSR bundle
+                  deployed to <code>zrobo.tasnimarian.workers.dev</code>.
                 </span>
               </li>
               <li className="flex items-center gap-2">

@@ -79,24 +79,33 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ZRobo — Learn Robotics in 3D" },
+      { title: "ZRobo — Learn Robotics & Circuits in 3D" },
       {
         name: "description",
         content:
-          "Interactive robotics learning with 3D simulations, circuit playground, debugging tools, and AI tutor.",
+          "ZRobo is an interactive 3D robotics academy with circuit simulation, Robo Playground, AI neural tutor, and hands-on Arduino engineering lessons.",
       },
       { name: "author", content: "ZRobo" },
-      { property: "og:title", content: "ZRobo — Learn Robotics in 3D" },
+      { property: "og:title", content: "ZRobo — Learn Robotics & Circuits in 3D" },
       {
         property: "og:description",
         content:
-          "Interactive robotics learning with 3D simulations, circuit playground, and AI tutor.",
+          "ZRobo is an interactive 3D robotics academy with circuit simulation, Robo Playground, AI neural tutor, and hands-on Arduino engineering lessons.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
+      { property: "og:url", content: "https://zrobo.tasnimarian.workers.dev/" },
+      {
+        property: "og:image",
+        content:
+          "https://zrobo.tasnimarian.workers.dev/assets/aistudio/WhatsApp_Image_2026-12-09_at_10.04.28_PM_05aac0b3.jpeg",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      {
+        rel: "canonical",
+        href: "https://zrobo.tasnimarian.workers.dev/",
+      },
       {
         rel: "preconnect",
         href: "https://fonts.googleapis.com",
@@ -123,10 +132,35 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        name: "ZRobo — Autonomous AI Robotics Academy",
+        url: "https://zrobo.tasnimarian.workers.dev/",
+        description:
+          "Interactive 3D robotics education platform with circuit simulation, Robo Playground, and an AI neural tutor.",
+      },
+      {
+        "@type": "WebApplication",
+        name: "ZRobo",
+        url: "https://zrobo.tasnimarian.workers.dev/",
+        applicationCategory: "EducationalApplication",
+        operatingSystem: "Any",
+        dateModified: "2026-12-15",
+      },
+    ],
+  };
+
   return (
     <html lang="en">
       <head>
         <HeadContent />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
       </head>
       <body>
         {children}

@@ -130,10 +130,7 @@ export function createEmptyTelemetryState(now = new Date()): TelemetryState {
   };
 }
 
-export function applyMonthlyResetIfNeeded(
-  state: TelemetryState,
-  now = new Date(),
-): TelemetryState {
+export function applyMonthlyResetIfNeeded(state: TelemetryState, now = new Date()): TelemetryState {
   const currentMonth = formatMonthKey(now);
   if (state.activeMonth === currentMonth) return state;
   // Reset per-day & monthly feature logs at the end of the month
@@ -152,11 +149,7 @@ export function computeStreakFromDates(dates: string[], today = new Date()): num
   yesterday.setDate(yesterday.getDate() - 1);
   const yesterdayKey = formatLocalDateKey(yesterday);
 
-  let cursor = set.has(todayKey)
-    ? new Date(today)
-    : set.has(yesterdayKey)
-      ? yesterday
-      : null;
+  let cursor = set.has(todayKey) ? new Date(today) : set.has(yesterdayKey) ? yesterday : null;
 
   if (!cursor) return 0;
 
@@ -355,23 +348,18 @@ export function getTelemetrySummary(state: TelemetryState, now = new Date()) {
     seconds: featureTotals[bucket],
     minutes: Math.round((featureTotals[bucket] / 60) * 10) / 10,
     percent:
-      totalMonthSeconds > 0
-        ? Math.round((featureTotals[bucket] / totalMonthSeconds) * 100)
-        : 0,
+      totalMonthSeconds > 0 ? Math.round((featureTotals[bucket] / totalMonthSeconds) * 100) : 0,
   })).filter((d) => d.seconds > 0);
 
   const topFeature =
-    featurePieData.length > 0
-      ? [...featurePieData].sort((a, b) => b.seconds - a.seconds)[0]
-      : null;
+    featurePieData.length > 0 ? [...featurePieData].sort((a, b) => b.seconds - a.seconds)[0] : null;
 
   const challenges: StreakChallenge[] = STREAK_CHALLENGE_DEFS.map((def) => ({
     id: def.id,
     label: def.label,
     targetDays: def.targetDays,
     rewardPoints: def.rewardPoints,
-    unlocked:
-      state.claimedChallengeIds.includes(def.id) || effectiveLongest >= def.targetDays,
+    unlocked: state.claimedChallengeIds.includes(def.id) || effectiveLongest >= def.targetDays,
     progressDays: Math.min(currentStreak, def.targetDays),
   }));
 

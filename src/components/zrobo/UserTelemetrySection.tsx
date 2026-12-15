@@ -23,20 +23,9 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import {
-  getTelemetrySummary,
-  loadTelemetryState,
-  type TelemetryState,
-} from "@/lib/telemetry";
+import { getTelemetrySummary, loadTelemetryState, type TelemetryState } from "@/lib/telemetry";
 
-const PIE_COLORS = [
-  "#06b6d4",
-  "#3b82f6",
-  "#10b981",
-  "#f59e0b",
-  "#8b5cf6",
-  "#ec4899",
-];
+const PIE_COLORS = ["#06b6d4", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899"];
 
 function formatDuration(seconds: number): string {
   if (seconds < 60) return `${seconds}s`;
@@ -387,10 +376,7 @@ export function UserTelemetrySection() {
                       isAnimationActive={false}
                     >
                       {summary.featurePieData.map((entry, idx) => (
-                        <Cell
-                          key={entry.name}
-                          fill={PIE_COLORS[idx % PIE_COLORS.length]}
-                        />
+                        <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip
@@ -410,10 +396,7 @@ export function UserTelemetrySection() {
               </div>
               <div className="space-y-2">
                 {summary.featurePieData.map((item, idx) => (
-                  <div
-                    key={item.name}
-                    className="flex items-center justify-between text-xs"
-                  >
+                  <div key={item.name} className="flex items-center justify-between text-xs">
                     <span className="flex items-center gap-2 text-slate-300 truncate">
                       <span
                         className="h-2.5 w-2.5 rounded-full shrink-0"
@@ -444,7 +427,8 @@ export function UserTelemetrySection() {
             Daily Time Log ({telemetry.activeMonth})
           </h3>
           <span className="text-[11px] font-mono text-slate-400">
-            Total this month: {formatDuration(summary.totalMonthSeconds)} · Resets automatically next month
+            Total this month: {formatDuration(summary.totalMonthSeconds)} · Resets automatically
+            next month
           </span>
         </div>
 

@@ -1,0 +1,13 @@
+# ZRobo — Autonomous AI Robotics Academy
+
+> ZRobo is an interactive browser-based robotics education platform featuring 3D component simulation, circuit design, an autonomous robotics playground, an AI neural tutor (Sensei Zoro), and a global student engineering community.
+
+## Core Modules
+
+- [Home & Academy Overview](https://zrobo.tasnimarian.workers.dev/): Interactive robotics curriculum, Sensei Zoro's Robot Class, and project-based lessons.
+- [3D Robo Playground](https://zrobo.tasnimarian.workers.dev/robo-playground): Differential-drive 3D robot arena with ultrasonic sensors, obstacle building, and missions.
+- [Z Circuit Simulation](https://zrobo.tasnimarian.workers.dev/circuit-sim): Interactive breadboard and circuit simulation lab.
+- [Component Simulation](https://zrobo.tasnimarian.workers.dev/component-sim): Hands-on microcontroller and sensor exploration (CircuitCamp & Arduino UNO R3).
+- [AI Neural Tutor](https://zrobo.tasnimarian.workers.dev/tutor): Multimodal robotics AI mentor with image/file inspection and curriculum guidance.
+- [ZRobo Connect](https://zrobo.tasnimarian.workers.dev/connect): Student engineering portfolio showcase, community Q&A, and robotics opportunities.
+- [Documentation](https://zrobo.tasnimarian.workers.dev/docs): Platform architecture and feature documentation.

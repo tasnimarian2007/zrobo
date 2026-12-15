@@ -96,6 +96,12 @@ export function AppShell({
 
       {/* ── Main Content Container ── */}
       <div className="relative z-10 flex min-h-screen flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-cyan-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-950 focus:shadow-lg focus:outline-none"
+        >
+          Skip to main content
+        </a>
         {!hideTopBar && (
           <TopBar
             customTitle={customTitle}
@@ -109,7 +115,9 @@ export function AppShell({
           {!hideTopBar && <SidebarNav lightTheme={lightTheme} />}
 
           <main
-            className={`flex-1 min-w-0 w-full ${
+            id="main-content"
+            tabIndex={-1}
+            className={`flex-1 min-w-0 w-full focus:outline-none ${
               fullBleed ? "p-0" : "px-4 sm:px-6 lg:px-8 py-6 lg:py-8"
             }`}
           >
