@@ -29,7 +29,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     image: quadrupedDogImg,
-    text: "22+ Full Chapters",
+    text: "18 Full Chapters",
     description: "From Electricity Fundamentals to Autonomous Robotics Systems",
   },
   {

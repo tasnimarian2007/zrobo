@@ -755,7 +755,7 @@ function HomePage() {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {[
-              { icon: Compass, value: "22+", label: "Engineering Chapters" },
+              { icon: Compass, value: "18", label: "Engineering Chapters" },
               { icon: Layers, value: "104+", label: "Interactive Spec Modules" },
               { icon: Cpu, value: "8+", label: "Real-Time Virtual Labs" },
               { icon: Bot, value: "24/7", label: "AI Neural Co-Pilot" },
