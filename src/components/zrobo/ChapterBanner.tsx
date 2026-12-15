@@ -86,7 +86,7 @@ export function ChapterBanner({ chapterId }: { chapterId: number }) {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-blue-500/30 transition shrink-0"
             >
               <Layers className="h-3.5 w-3.5 text-blue-400" />
-              <span className="hidden sm:inline">All 18 Chapters</span>
+              <span className="hidden sm:inline">All 22 Chapters</span>
               <span className="sm:hidden">Path</span>
             </Link>
           </div>

@@ -161,7 +161,7 @@ const FEATURE_CATALOG = [
       "Global engineering network featuring Community Feed (Showcase & Technical Help with Solved), Project Showcase with Remixing, Engineer Directory, Connection-Gated Real-Time Messaging, Opportunities, and Admin Moderation.",
   },
   {
-    title: "18-Chapter Curriculum & 3D Studio",
+    title: "22-Chapter Curriculum & 3D Studio",
     to: "/roadmap",
     icon: Box,
     badge: "104 Modules",
@@ -211,7 +211,7 @@ function DocsPage() {
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            <MetricPill label="Curriculum" value="18 Ch / 104 Lessons" />
+            <MetricPill label="Curriculum" value="22 Ch / 104+ Lessons" />
             <MetricPill label="Arduino Sim" value="15 Interactive Labs" />
             <MetricPill label="Unit Tests" value="32 / 32 Passing" />
             <MetricPill label="Edge Runtime" value="Cloudflare Workers" />

@@ -79,7 +79,7 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     label: "Curriculum",
     to: "/path",
     icon: Compass,
-    badge: "18 Ch",
+    badge: "22 Ch",
     actions: [
       { id: "go-components", label: "Components", icon: Cpu, to: "/components" },
       { id: "go-roadmap", label: "Roadmap", icon: Workflow, to: "/roadmap" },
