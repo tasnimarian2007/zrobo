@@ -76,8 +76,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
+  head: ({ matches }) => {
+    const pathname = matches[matches.length - 1]?.pathname || "/";
+    const canonicalUrl = `https://zrobo.tasnimarian.workers.dev${pathname === "/" ? "/" : pathname}`;
+    return {
+      meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ZRobo — Learn Robotics & Circuits in 3D" },
@@ -94,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "ZRobo is an interactive 3D robotics academy with circuit simulation, Robo Playground, AI neural tutor, and hands-on Arduino engineering lessons.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://zrobo.tasnimarian.workers.dev/" },
+      { property: "og:url", content: canonicalUrl },
       {
         property: "og:image",
         content:
@@ -114,7 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "canonical",
-        href: "https://zrobo.tasnimarian.workers.dev/",
+        href: canonicalUrl,
       },
       {
         rel: "preconnect",
@@ -159,7 +162,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         }),
       },
     ],
-  }),
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
