@@ -81,7 +81,12 @@ CURRENT MODE (${data.mode}): ${modeNote}`;
       recentHistory ? `RECENT_HISTORY:\n${recentHistory}\n\n` : ""
     }STUDENT_REQUEST:\n${data.prompt}`;
 
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"];
+    const models = [
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-pro",
+      "gemini-3-flash",
+    ];
     const requestBody = JSON.stringify({
       systemInstruction: { parts: [{ text: systemInstruction }] },
       contents: [{ role: "user", parts: [{ text: userMessage }] }],
@@ -116,11 +121,7 @@ CURRENT MODE (${data.mode}): ${modeNote}`;
       }
 
       lastError = payload.error?.message || `Gemini API error (${res.status})`;
-      const isTransient =
-        res.status === 503 ||
-        res.status === 429 ||
-        /high demand|overloaded|unavailable/i.test(lastError);
-      if (!isTransient) {
+      if (res.status === 401 || res.status === 403) {
         throw new Error(lastError);
       }
     }
