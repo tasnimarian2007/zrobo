@@ -24,7 +24,7 @@ import zroboLogo from "@/assets/zrobo-logo.jpeg";
 import { triggerZRoboIntroAfterAuth } from "@/components/zrobo/ZRoboIntroPopup";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "User Authentication & Sign In — ZRobo" }] }),
+  head: () => ({ meta: [{ title: "User Authentication & Sign In — ZRobo Robotics Academy" }] }),
   component: AuthPage,
 });
 

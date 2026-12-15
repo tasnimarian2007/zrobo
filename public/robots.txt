@@ -13,4 +13,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://zrobo.tasnimarian.workers.dev/
+Sitemap: https://zrobo.tasnimarian.workers.dev/sitemap.xml
