@@ -93,7 +93,12 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>https://zrobo.tasnimarian.workers.dev/</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://zrobo.tasnimarian.workers.dev/about</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://zrobo.tasnimarian.workers.dev/docs</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://zrobo.tasnimarian.workers.dev/curriculum</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://zrobo.tasnimarian.workers.dev/path</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://zrobo.tasnimarian.workers.dev/components</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zrobo.tasnimarian.workers.dev/lab</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zrobo.tasnimarian.workers.dev/playground</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zrobo.tasnimarian.workers.dev/zproject</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://zrobo.tasnimarian.workers.dev/roadmap</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://zrobo.tasnimarian.workers.dev/robo-playground</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://zrobo.tasnimarian.workers.dev/z-circuit</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://zrobo.tasnimarian.workers.dev/component-simulation</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>

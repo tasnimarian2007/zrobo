@@ -146,6 +146,7 @@
 - **Zero-Friction Learning:** Everything runs in the browser. No software installation, no heavy PC requirements, and no burning real components.
 - **Embedded AI Mentorship:** Students never have to leave the tab to ask ChatGPT or search Google. Both the **AI Neural Tutor** and **Active Zoro Circuit Mentor** inspect live circuits, images, and code directly.
 - **True Engineering Depth:** Covers topics usually locked behind expensive university curricula—from logic gates, PWM, and breadboard ERC to inverse kinematics, SAT collision physics, PID tuning, and ROS 2 architecture.
+- **Production Hardening & Accessibility:** Deployed on Cloudflare Workers with HTTP security headers (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`), immutable static asset caching, `sitemap.xml`, `robots.txt`, `llms.txt`, JSON-LD structured data, and keyboard skip-navigation support.
 
 ---
 
