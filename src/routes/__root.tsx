@@ -124,6 +124,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "EducationalOrganization",
+              name: "ZRobo — Autonomous AI Robotics Academy",
+              url: "https://zrobo.tasnimarian.workers.dev/",
+              description:
+                "Interactive 3D robotics education platform with circuit simulation, Robo Playground, and an AI neural tutor.",
+            },
+            {
+              "@type": "WebApplication",
+              name: "ZRobo",
+              url: "https://zrobo.tasnimarian.workers.dev/",
+              applicationCategory: "EducationalApplication",
+              operatingSystem: "Any",
+              dateModified: "2026-12-15",
+            },
+          ],
+        }),
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -132,35 +157,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "EducationalOrganization",
-        name: "ZRobo — Autonomous AI Robotics Academy",
-        url: "https://zrobo.tasnimarian.workers.dev/",
-        description:
-          "Interactive 3D robotics education platform with circuit simulation, Robo Playground, and an AI neural tutor.",
-      },
-      {
-        "@type": "WebApplication",
-        name: "ZRobo",
-        url: "https://zrobo.tasnimarian.workers.dev/",
-        applicationCategory: "EducationalApplication",
-        operatingSystem: "Any",
-        dateModified: "2026-12-15",
-      },
-    ],
-  };
-
   return (
     <html lang="en">
       <head>
         <HeadContent />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
       </head>
       <body>
         {children}
