@@ -13,6 +13,10 @@ import {
   GraduationCap,
   Heart,
   Layers,
+  Zap,
+  Globe,
+  FolderGit2,
+  Radar,
 } from "lucide-react";
 import developerPhoto from "@/assets/developer-arian.jpg";
 import roverTankImg from "@/assets/carousel/rover-tank.jpg";
@@ -20,37 +24,62 @@ import esp32BoardImg from "@/assets/carousel/esp32-board.jpg";
 import quadrupedDogImg from "@/assets/carousel/quadruped-dog.jpg";
 import bldcDroneImg from "@/assets/carousel/bldc-drone-kit.jpg";
 import humanoidRobotImg from "@/assets/carousel/humanoid-robot.jpg";
+import electronicsKitImg from "@/assets/carousel/electronics-kit.jpg";
+import ultrasonicSensorsImg from "@/assets/carousel/ultrasonic-sensors.jpg";
+import servoGearsImg from "@/assets/carousel/servo-gears.jpg";
+import aiCompanionImg from "@/assets/carousel/ai-companion.jpg";
+import robotGripperImg from "@/assets/carousel/robot-gripper.jpg";
 
 const GALLERY_ITEMS: GalleryItem[] = [
-  {
-    image: developerPhoto,
-    text: "Md Tasnim Anam Arian",
-    description: "Founder & Lead Developer of ZRobo OS · CSE Student, IUB",
-  },
   {
     image: quadrupedDogImg,
     text: "22 Full Chapters",
     description: "From Electricity Fundamentals to Autonomous Robotics Systems",
   },
   {
-    image: roverTankImg,
-    text: "104+ Modules",
-    description: "Interactive Robotics Lessons, Diagrams & Quizzes",
+    image: electronicsKitImg,
+    text: "Z Circuit Studio",
+    description: "Virtual Breadboard, Deterministic ERC Diagnostics & Active Zoro Mentor",
   },
   {
     image: esp32BoardImg,
-    text: "8+ Virtual Labs",
-    description: "Zero-Risk Circuit, PWM, H-Bridge & Logic Gate Simulation",
+    text: "Component Simulation",
+    description: "CircuitCamp Arduino UNO R3 Interactive Labs & Sketch Transpiler",
   },
   {
-    image: bldcDroneImg,
-    text: "24/7 AI Tutor",
-    description: "Domain-Prompted Gemini Robotics Neural Co-Pilot",
+    image: ultrasonicSensorsImg,
+    text: "3D Robo Playground",
+    description: "Differential-Drive Physics, Ultrasonic Raycasting & Missions",
+  },
+  {
+    image: roverTankImg,
+    text: "Z Project Builds",
+    description: "Line Follower, Obstacle Avoiding & Bluetooth RC Robot Car Guides",
+  },
+  {
+    image: aiCompanionImg,
+    text: "Multimodal AI Tutor",
+    description: "Gemini Co-Pilot with Image/File Inspection & Session History",
   },
   {
     image: humanoidRobotImg,
     text: "3D Spatial Studio",
     description: "Inspect 3D Digital Twins & Joint Kinematics",
+  },
+  {
+    image: servoGearsImg,
+    text: "Virtual Circuit Lab",
+    description: "Zero-Risk Ohm's Law, PWM, H-Bridge & Logic Gate Simulation",
+  },
+  {
+    image: bldcDroneImg,
+    text: "ZRobo Connect",
+    description: "Global Engineering Showcase, Q&A Feed, Messaging & Opportunities",
+  },
+  {
+    image: robotGripperImg,
+    text: "Live User Telemetry",
+    description: "Daily Streaks, Bonus Quiz XP, Weekly Line Graph & Pie Analytics",
   },
 ];
 
@@ -149,16 +178,81 @@ const APP_FEATURES = [
   },
   {
     num: "07",
-    title: "User Panel & Dossier",
+    title: "Z Circuit Studio",
+    route: "/z-circuit",
+    icon: Zap,
+    badge: "Breadboard + ERC",
+    summary:
+      "Full virtual breadboard and schematic workbench with deterministic Electrical Rule Checks (ERC), Arduino C++ sketch inspection, and Active Zoro Mentor.",
+    howToUse:
+      "Drop an Arduino Uno, LEDs, resistors, and sensors onto the breadboard, wire pins together, and run diagnostics to catch short circuits or missing resistors before building.",
+    whatYouLearn:
+      "Real breadboard topology, series resistance, polarity safety, and AI-guided circuit debugging.",
+  },
+  {
+    num: "08",
+    title: "Component Simulation",
+    route: "/component-simulation",
+    icon: Cpu,
+    badge: "CircuitCamp UNO R3",
+    summary:
+      "Hands-on CircuitCamp series featuring interactive Arduino UNO R3 lessons, live C++ transpilation, and editable code-chip parameters.",
+    howToUse:
+      "Pick a CircuitCamp lesson, tweak pin delays or servo angles inline, and run the simulated microcontroller in your browser.",
+    whatYouLearn:
+      "GPIO pin control, PWM timing, servo sweeps, and interactive Arduino firmware debugging.",
+  },
+  {
+    num: "09",
+    title: "3D Robo Playground",
+    route: "/robo-playground",
+    icon: Radar,
+    badge: "3D Physics + Sensors",
+    summary:
+      "Browser-based 3D differential-drive robotics arena with custom SAT obstacle collision, ultrasonic sensor raycasting, and playable missions.",
+    howToUse:
+      "Place obstacles, drive the differential-drive robot via keyboard or on-screen controls, monitor live ultrasonic distance telemetry, and complete missions.",
+    whatYouLearn:
+      "Differential-drive kinematics, obstacle avoidance geometry, and ultrasonic time-of-flight sensing.",
+  },
+  {
+    num: "10",
+    title: "Z Project Guided Builds",
+    route: "/zproject",
+    icon: FolderGit2,
+    badge: "3 Complete Robots",
+    summary:
+      "Step-by-step robotics build guides for Line Following, Obstacle Avoiding, and Bluetooth Controlled RC Robot Cars with wiring diagrams and Sensei Zoro's interactive simulation.",
+    howToUse:
+      "Follow the bill of materials, chassis assembly, L298N/HC-05 wiring steps, and upload-ready Arduino sketches.",
+    whatYouLearn:
+      "End-to-end robot integration combining power systems, motor drivers, sensors, and wireless UART control.",
+  },
+  {
+    num: "11",
+    title: "ZRobo Connect",
+    route: "/connect",
+    icon: Globe,
+    badge: "Global Community",
+    summary:
+      "Global engineering network with Project Showcase, Community Q&A Feed, Engineer Profiles, Direct Messaging, and Robotics Opportunities.",
+    howToUse:
+      "Browse student builds, ask technical questions, connect with peers, and discover robotics competitions.",
+    whatYouLearn:
+      "Collaborative engineering, technical documentation, and peer-to-peer robotics problem solving.",
+  },
+  {
+    num: "12",
+    title: "User Panel & Live Telemetry",
     route: "/me",
     icon: User,
-    badge: "Telemetry & Profile",
+    badge: "Streaks & Analytics",
     summary:
-      "Your personal mission control center tracking learning streaks, knowledge gems (XP), syllabus milestones, and verified certification badges.",
+      "Your personal mission control center tracking live daily study time, 7-day to 1-year streak challenges, weekly line graphs, feature-usage pie charts, and quiz bonus XP.",
     howToUse:
-      "Customize your display name and cyber avatar, monitor your study streak, review certification achievements, or perform a complete progress reset if you want to restart from Chapter 1.1.",
+      "Customize your display name and avatar, monitor your weekly engagement graph and feature pie chart, and review verified certification badges.",
     whatYouLearn:
-      "Goal setting, disciplined learning habits, and verifiable credentials showing your growth from robotics beginner to competent systems engineer.",
+      "Goal setting, disciplined learning habits, and measurable growth from robotics beginner to systems engineer.",
   },
 ];
 
