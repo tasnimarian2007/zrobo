@@ -110,7 +110,12 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
-      if (new URL(request.url).pathname === "/sitemap.xml") {
+      const url = new URL(request.url);
+      if (url.protocol === "http:" && url.hostname === "zrobo.tasnimarian.workers.dev") {
+        url.protocol = "https:";
+        return Response.redirect(url.toString(), 301);
+      }
+      if (url.pathname === "/sitemap.xml") {
         return withSecurityHeaders(
           new Response(SITEMAP_XML, {
             status: 200,
