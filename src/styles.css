@@ -861,3 +861,30 @@ select:focus-visible,
   box-shadow: 0 0 25px rgba(244, 63, 94, 0.45);
 }
 
+/* ── Mobile-Only (< 768px) Framerate & Viewport Fit Optimizations ── */
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Avoid expensive per-frame GPU backdrop-blur compositing during mobile scroll */
+  .glass-card,
+  .glass-card-cyan,
+  .glass-card-violet,
+  .glass-card-rose,
+  .glass-card-emerald {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .glass-card:hover,
+  .glass-card-cyan:hover,
+  .glass-card-violet:hover,
+  .glass-card-rose:hover,
+  .glass-card-emerald:hover {
+    transform: none;
+  }
+}
+

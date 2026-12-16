@@ -118,7 +118,9 @@ export function AppShell({
             id="main-content"
             tabIndex={-1}
             className={`flex-1 min-w-0 w-full focus:outline-none ${
-              fullBleed ? "p-0" : "px-4 sm:px-6 lg:px-8 py-6 lg:py-8"
+              fullBleed
+                ? "p-0"
+                : `px-4 sm:px-6 lg:px-8 pt-6 lg:py-8 ${hideBottomNav ? "pb-6" : "pb-24 md:pb-8"}`
             }`}
           >
             <div className={`w-full page-enter ${fullBleed ? "" : "max-w-screen-2xl mx-auto"}`}>
