@@ -238,6 +238,26 @@ export const ZoroMentorPanel: React.FC<ZoroMentorPanelProps> = ({
                   {msg.role === 'assistant'
                     ? renderInteractiveContent(msg.content)
                     : msg.content}
+                  {msg.error && (
+                    <div className="mt-2">
+                      <button
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => {
+                          const idx = messages.findIndex((m) => m.id === msg.id);
+                          const prevUser = [...messages.slice(0, idx)]
+                            .reverse()
+                            .find((m) => m.role === 'user');
+                          if (prevUser) {
+                            onSendPrompt('chat', prevUser.content);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 rounded-md border border-red-300 dark:border-red-700 bg-white/80 dark:bg-red-900/40 px-2.5 py-1 text-[11px] font-medium text-red-700 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-900/60 disabled:opacity-50 transition"
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
                 </div>
                 {isStale && (
                   <span className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">

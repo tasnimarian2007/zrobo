@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import zroboLogo from "@/assets/zrobo-logo.jpeg";
-import { triggerZRoboIntroAfterAuth } from "@/components/zrobo/ZRoboIntroPopup";
+import { triggerZRoboIntroAfterAuth } from "@/lib/introTrigger";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "User Authentication & Sign In — ZRobo Robotics Academy" }] }),

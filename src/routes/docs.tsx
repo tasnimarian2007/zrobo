@@ -213,8 +213,47 @@ function DocsPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             <MetricPill label="Curriculum" value="22 Ch / 104+ Lessons" />
             <MetricPill label="Arduino Sim" value="15 Interactive Labs" />
-            <MetricPill label="Unit Tests" value="32 / 32 Passing" />
+            <MetricPill label="Unit Tests" value="38 / 38 Passing" />
             <MetricPill label="Edge Runtime" value="Cloudflare Workers" />
+          </div>
+        </section>
+
+        {/* Judge 60-Second Tour Strip */}
+        <section className="rounded-2xl border border-cyan-500/25 bg-[#0B1221]/95 p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-bold text-white">
+                Judge 60-Second Guided Tour
+              </h2>
+              <p className="text-xs text-slate-400">
+                Recommended 6-step evaluation path across ZRobo&apos;s core engineering labs:
+              </p>
+            </div>
+            <Link
+              to="/z-circuit"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 transition"
+            >
+              Start Tour <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {[
+              { step: "1. Z Circuit", to: "/z-circuit" as const },
+              { step: "2. Component Sim", to: "/component-simulation" as const },
+              { step: "3. Robo Playground", to: "/robo-playground" as const },
+              { step: "4. AI Tutor", to: "/tutor" as const },
+              { step: "5. ZRobo Connect", to: "/connect" as const },
+              { step: "6. User Panel", to: "/me" as const },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-400/50 hover:bg-cyan-500/10 hover:text-white transition"
+              >
+                <span>{item.step}</span>
+                <ArrowRight className="h-3 w-3 text-cyan-400 shrink-0" />
+              </Link>
+            ))}
           </div>
         </section>
 

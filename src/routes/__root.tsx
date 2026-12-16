@@ -11,7 +11,8 @@ import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { GridBackground } from "@/components/zrobo/GridBackground";
 import { PageTransition } from "@/components/zrobo/PageTransition";
-import { ZRoboIntroPopup, triggerZRoboIntroAfterAuth } from "@/components/zrobo/ZRoboIntroPopup";
+import { ZRoboIntroPopup } from "@/components/zrobo/ZRoboIntroPopup";
+import { triggerZRoboIntroAfterAuth } from "@/lib/introTrigger";
 import { supabase } from "@/integrations/supabase/client";
 import { recordActiveTime } from "@/lib/telemetry";
 

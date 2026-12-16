@@ -564,6 +564,27 @@ function TutorPage() {
                     <div className="space-y-2 text-xs sm:text-sm font-sans">
                       <FormattedMessage text={m.text} />
                     </div>
+                    {m.role === "ai" &&
+                      (m.text.startsWith("Neural Co-pilot Error:") ||
+                        m.text.startsWith("Communication timeout")) && (
+                        <div className="mt-3">
+                          <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => {
+                              const prevUser = [...msgs.slice(0, i)]
+                                .reverse()
+                                .find((x) => x.role === "me");
+                              if (prevUser) {
+                                void handleSend(prevUser.text);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-mono font-medium text-cyan-200 hover:bg-cyan-500/20 disabled:opacity-50 transition"
+                          >
+                            Retry transmission
+                          </button>
+                        </div>
+                      )}
                   </div>
                 </div>
               ))}

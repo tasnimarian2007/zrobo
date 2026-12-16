@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { AppShell } from "@/components/zrobo/AppShell";
-import ComponentSimulationApp from "@/features/component-simulation/App";
+
+const LazyComponentSimulationApp = lazy(() => import("@/features/component-simulation/App"));
 
 export const Route = createFileRoute("/component-simulation")({
   head: () => ({ meta: [{ title: "Component Simulation — ZRobo" }] }),
@@ -15,16 +16,22 @@ function ComponentSimulationRoutePage() {
     setMounted(true);
   }, []);
 
+  const fallback = (
+    <div className="flex min-h-[60vh] items-center justify-center text-sm text-muted-foreground">
+      Loading Component Simulation...
+    </div>
+  );
+
   return (
     <AppShell>
       {mounted ? (
-        <div className="px-2 py-2 sm:px-3 sm:py-3">
-          <ComponentSimulationApp />
-        </div>
+        <Suspense fallback={fallback}>
+          <div className="px-2 py-2 sm:px-3 sm:py-3">
+            <LazyComponentSimulationApp />
+          </div>
+        </Suspense>
       ) : (
-        <div className="flex min-h-[60vh] items-center justify-center text-sm text-muted-foreground">
-          Loading Component Simulation...
-        </div>
+        fallback
       )}
     </AppShell>
   );

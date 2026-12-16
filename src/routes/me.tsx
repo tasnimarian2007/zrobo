@@ -38,9 +38,14 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { useEffect, useState, useMemo } from "react";
+import { lazy, Suspense, useEffect, useState, useMemo } from "react";
 import { TiltCard } from "@/components/zrobo/TiltCard";
-import { UserTelemetrySection } from "@/components/zrobo/UserTelemetrySection";
+
+const LazyUserTelemetrySection = lazy(() =>
+  import("@/components/zrobo/UserTelemetrySection").then((m) => ({
+    default: m.UserTelemetrySection,
+  })),
+);
 
 export const Route = createFileRoute("/me")({
   head: () => ({ meta: [{ title: "User Panel & Profile Telemetry — ZRobo" }] }),
@@ -716,7 +721,15 @@ function MePage() {
         </div>
 
         {/* LIVE TELEMETRY, STREAK CHALLENGES, WEEKLY LINE GRAPH & FEATURE PIE CHART */}
-        <UserTelemetrySection />
+        <Suspense
+          fallback={
+            <div className="rounded-2xl border border-white/10 bg-[#0d1424]/70 p-6 text-xs font-mono text-slate-400">
+              Loading live telemetry &amp; analytics...
+            </div>
+          }
+        >
+          <LazyUserTelemetrySection />
+        </Suspense>
 
         {/* DANGER ZONE / CURRICULUM PROGRESS RESET */}
         <div className="rounded-2xl border border-rose-500/30 bg-[#140b12]/70 p-6 backdrop-blur-xl shadow-lg mt-6">
