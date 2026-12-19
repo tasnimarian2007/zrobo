@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { awardZRoboGems } from '@/lib/progress';
 import './component-simulation.css';
 import { UI_STRINGS } from './data/i18n';
 import { LESSON_CATALOG } from './data/lessons';
@@ -101,6 +103,15 @@ export default function App() {
   );
 
   const topLeftPanelOpen = store.activePanel !== null;
+
+  useEffect(() => {
+    if (store.phase === 'running') {
+      const key = `componentsim:lesson-${store.lesson.id}`;
+      if (awardZRoboGems(15, key)) {
+        toast.success(`+15 Gems — CircuitCamp Lesson ${store.lesson.id} simulated!`);
+      }
+    }
+  }, [store.phase, store.lesson.id]);
 
   return (
     <div

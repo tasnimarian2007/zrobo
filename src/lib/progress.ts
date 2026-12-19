@@ -6,6 +6,7 @@ const KEY_COMPLETED = "zrobo:completed";
 const KEY_CURRENT_CHAPTER = "zrobo:currentChapter";
 const KEY_GEMS = "zrobo:gems";
 const KEY_STREAK = "zrobo:streak";
+const KEY_AWARDED_SOURCES = "zrobo:awarded_sources";
 
 type ProgressSnapshot = {
   completed: Set<string>;
@@ -155,6 +156,39 @@ async function syncFromCloud(userId: string) {
   );
 }
 
+export function awardZRoboGems(amount: number, sourceKey?: string): boolean {
+  if (typeof window === "undefined" || amount <= 0) return false;
+  if (sourceKey) {
+    try {
+      const raw = localStorage.getItem(KEY_AWARDED_SOURCES);
+      const awarded = new Set<string>(raw ? (JSON.parse(raw) as string[]) : []);
+      if (awarded.has(sourceKey)) return false;
+      awarded.add(sourceKey);
+      localStorage.setItem(KEY_AWARDED_SOURCES, JSON.stringify([...awarded]));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  syncVersion += 1;
+  const baseGems = Math.max(snapshot.gems, readNumber(KEY_GEMS, 0));
+  const next = {
+    ...snapshot,
+    gems: baseGems + amount,
+  };
+  publish(next, true);
+
+  if (snapshot.userId) {
+    void supabase
+      .from("user_stats")
+      .upsert(
+        { user_id: snapshot.userId, gems: next.gems, updated_at: new Date().toISOString() },
+        { onConflict: "user_id" },
+      );
+  }
+  return true;
+}
+
 export function useProgress() {
   const ensureInitialized = () => {
     if (initialized || typeof window === "undefined") return;
@@ -176,7 +210,35 @@ export function useProgress() {
       publish({ ...snapshot, userId: effectiveUid, authReady: true }, false);
     });
 
-    const applyAuth = (uid: string | null) => {
+    const applyAuth = (sessionUser: {
+      id: string;
+      email?: string;
+      user_metadata?: Record<string, unknown>;
+    } | null) => {
+      const uid = sessionUser?.id ?? null;
+      if (sessionUser && typeof window !== "undefined") {
+        const meta = sessionUser.user_metadata ?? {};
+        const fullName =
+          (typeof meta.full_name === "string" && meta.full_name) ||
+          (typeof meta.name === "string" && meta.name) ||
+          sessionUser.email?.split("@")[0] ||
+          "";
+        const avatar =
+          (typeof meta.avatar_url === "string" && meta.avatar_url) ||
+          (typeof meta.picture === "string" && meta.picture) ||
+          "";
+        localStorage.setItem("zrobo:local_user_id", sessionUser.id);
+        if (fullName && !localStorage.getItem("zrobo:profile_name")) {
+          localStorage.setItem("zrobo:profile_name", fullName);
+        }
+        if (sessionUser.email) {
+          localStorage.setItem("zrobo:profile_email", sessionUser.email);
+        }
+        if (avatar && !localStorage.getItem("zrobo:profile_avatar")) {
+          localStorage.setItem("zrobo:profile_avatar", avatar);
+        }
+        window.dispatchEvent(new Event("zrobo:profile_updated"));
+      }
       const effectiveUid =
         uid ||
         (typeof window !== "undefined"
@@ -190,12 +252,12 @@ export function useProgress() {
 
     const { data: authSub } = supabase.auth.onAuthStateChange((_event, session) => {
       setTimeout(() => {
-        applyAuth(session?.user?.id ?? null);
+        applyAuth(session?.user ?? null);
       }, 0);
     });
 
     void supabase.auth.getSession().then(({ data }) => {
-      applyAuth(data.session?.user?.id ?? null);
+      applyAuth(data.session?.user ?? null);
     });
 
     void authSub;

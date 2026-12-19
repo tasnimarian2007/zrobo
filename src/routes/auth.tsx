@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { signInWithPopup } from "firebase/auth";
+import { auth, googleProvider } from "@/features/zrobo-connect/lib/firebase";
 import { supabase } from "@/integrations/supabase/client";
 import { sendAccountBoundEmail } from "@/lib/email.functions";
 import {
@@ -12,9 +14,6 @@ import {
   Eye,
   EyeOff,
   Sparkles,
-  Upload,
-  X,
-  Check,
   AlertCircle,
   Settings,
   Lightbulb,
@@ -53,12 +52,6 @@ function AuthPage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const lampOriginRef = useRef<SVGCircleElement | null>(null);
   const lampSvgRef = useRef<SVGSVGElement | null>(null);
-
-  // Google Modal State - Strictly blank for every user
-  const [showGoogleModal, setShowGoogleModal] = useState(false);
-  const [googleName, setGoogleName] = useState("");
-  const [googleEmail, setGoogleEmail] = useState("");
-  const [googleAvatar, setGoogleAvatar] = useState(DEFAULT_GOOGLE_AVATARS[0]);
 
   // Direct Supabase URL diagnostics
   const [showCloudInfo, setShowCloudInfo] = useState(false);
@@ -238,54 +231,42 @@ function AuthPage() {
     }
   };
 
-  const completeGoogleSignIn = (e: React.FormEvent) => {
-    e.preventDefault();
-    const finalName = googleName.trim();
-    const finalEmail = googleEmail.trim().toLowerCase();
-    const finalAvatar = googleAvatar.trim() || DEFAULT_GOOGLE_AVATARS[0];
-
-    if (!finalName) {
-      toast.error("Please enter your name.");
-      return;
-    }
-    if (!finalEmail || !finalEmail.includes("@")) {
-      toast.error("Please enter your valid Gmail / email address.");
-      return;
-    }
-
-    const localUid = "usr_g_" + Date.now();
-    localStorage.setItem("zrobo:local_user_id", localUid);
-    localStorage.setItem("zrobo:profile_name", finalName);
-    localStorage.setItem("zrobo:profile_email", finalEmail);
-    localStorage.setItem("zrobo:profile_avatar", finalAvatar);
-    window.dispatchEvent(new Event("zrobo:profile_updated"));
-
-    toast.success(`Account successfully bound to ${finalEmail}! Welcome, ${finalName}.`);
-    setShowGoogleModal(false);
-
-    // Dispatch account binding email notice
+  const handleGoogleSignIn = async () => {
+    if (busy) return;
+    setBusy(true);
     try {
-      void dispatchEmail({ data: { email: finalEmail, name: finalName } });
-    } catch { }
+      const cred = await signInWithPopup(auth, googleProvider);
+      const user = cred.user;
+      const finalName =
+        user.displayName?.trim() ||
+        user.email?.split("@")[0] ||
+        "ZRobo Cadet";
+      const finalEmail = user.email?.trim() || "";
+      const finalAvatar = user.photoURL || DEFAULT_GOOGLE_AVATARS[0];
 
-    triggerZRoboIntroAfterAuth();
-    navigate({ to: "/" });
-  };
+      localStorage.setItem("zrobo:local_user_id", user.uid);
+      localStorage.setItem("zrobo:profile_name", finalName);
+      if (finalEmail) localStorage.setItem("zrobo:profile_email", finalEmail);
+      localStorage.setItem("zrobo:profile_avatar", finalAvatar);
+      window.dispatchEvent(new Event("zrobo:profile_updated"));
 
-  const handleAvatarFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        toast.error("Image size must be under 2MB");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === "string") {
-          setGoogleAvatar(reader.result);
+      toast.success(`Signed in with Google! Welcome, ${finalName}.`);
+      try {
+        if (finalEmail) {
+          void dispatchEmail({ data: { email: finalEmail, name: finalName } });
         }
-      };
-      reader.readAsDataURL(file);
+      } catch {
+        // ignore email notice failure
+      }
+      triggerZRoboIntroAfterAuth();
+      navigate({ to: "/" });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not start Google Sign-In.";
+      if (!/popup-closed-by-user/i.test(msg)) {
+        toast.error(`Google Sign-In failed: ${msg}`);
+      }
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -522,9 +503,10 @@ function AuthPage() {
           {/* Primary Google Login Button */}
           <div className="mt-4">
             <button
-              onClick={() => setShowGoogleModal(true)}
+              onClick={handleGoogleSignIn}
+              disabled={busy}
               type="button"
-              className="group relative flex w-full items-center justify-center gap-3 rounded-xl border border-cyan-500/40 bg-gradient-to-r from-slate-900/95 via-slate-800/95 to-slate-900/95 py-2.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(6,182,212,0.15)] hover:border-cyan-400 hover:shadow-[0_0_25px_rgba(0,240,255,0.3)] transition-all"
+              className="group relative flex w-full items-center justify-center gap-3 rounded-xl border border-cyan-500/40 bg-gradient-to-r from-slate-900/95 via-slate-800/95 to-slate-900/95 py-2.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(6,182,212,0.15)] hover:border-cyan-400 hover:shadow-[0_0_25px_rgba(0,240,255,0.3)] disabled:opacity-50 transition-all"
             >
               <svg className="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24">
                 <path
@@ -646,126 +628,6 @@ function AuthPage() {
           )}
         </section>
       </div>
-
-      {/* ==================================================================== */}
-      {/* GOOGLE SIGN-IN MODAL (AUTHENTIC GOOGLE ACCOUNT SELECTOR)              */}
-      {/* ==================================================================== */}
-      {showGoogleModal && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 backdrop-blur-md p-4">
-          <div className="relative w-full max-w-sm rounded-2xl border border-cyan-500/40 bg-[#0C101A] p-6 shadow-2xl text-left">
-            <button
-              type="button"
-              onClick={() => setShowGoogleModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            {/* Google Brand Header */}
-            <div className="flex items-center gap-2.5 pb-4 border-b border-white/10">
-              <svg className="h-6 w-6 shrink-0" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
-              </svg>
-              <div>
-                <h3 className="text-sm font-bold text-white">Sign in with Google</h3>
-                <p className="text-[11px] text-slate-400">Continue to ZRobo OS</p>
-              </div>
-            </div>
-
-            <form onSubmit={completeGoogleSignIn} className="mt-4 space-y-4">
-              {/* Profile Avatar Selection */}
-              <div>
-                <span className="block text-xs font-mono text-slate-300 mb-2">
-                  Google Account Avatar:
-                </span>
-                <div className="flex items-center gap-3">
-                  <img
-                    src={googleAvatar}
-                    alt={googleName}
-                    className="h-12 w-12 rounded-xl object-cover border-2 border-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.4)]"
-                  />
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {DEFAULT_GOOGLE_AVATARS.map((av, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setGoogleAvatar(av)}
-                        className={`h-8 w-8 rounded-lg overflow-hidden border ${googleAvatar === av ? "border-cyan-400 scale-105" : "border-white/10 opacity-60"
-                          }`}
-                      >
-                        <img src={av} alt="" className="h-full w-full object-cover" />
-                      </button>
-                    ))}
-                    <label className="h-8 px-2 rounded-lg border border-white/10 bg-slate-900 text-[10px] font-mono text-slate-300 flex items-center gap-1 cursor-pointer hover:text-white">
-                      <Upload className="h-3 w-3 text-cyan-400" />
-                      <span>Upload</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleAvatarFileUpload}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              {/* Google Name */}
-              <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1">
-                  Google Full Name:
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={googleName}
-                  onChange={(e) => setGoogleName(e.target.value)}
-                  placeholder="Enter your full name"
-                  className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-sm text-white focus:border-cyan-400 outline-none"
-                />
-              </div>
-
-              {/* Google Email */}
-              <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1">
-                  Google Email Address:
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={googleEmail}
-                  onChange={(e) => setGoogleEmail(e.target.value)}
-                  placeholder="yourname@gmail.com"
-                  className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-sm text-white focus:border-cyan-400 outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="btn-neon-primary mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold"
-              >
-                <Check className="h-4 w-4" />
-                <span>Confirm & Sign In to ZRobo</span>
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

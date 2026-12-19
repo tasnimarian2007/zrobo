@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
+import { toast } from 'sonner';
 import { askZCircuitMentor } from '@/lib/circuitMentor.functions';
+import { awardZRoboGems } from '@/lib/progress';
 import './z-circuit.css';
 import {
   Bot,
@@ -239,6 +241,15 @@ export default function App() {
       }
       simStartTimeRef.current = Date.now();
       lastSerialTickRef.current = { lastBucket: -1 };
+      if (
+        projectRef.current.components.length >= 2 &&
+        diagnostics.every((d) => d.severity !== 'error')
+      ) {
+        const key = `zcircuit:${projectRef.current.metadata.starterId || projectRef.current.id}`;
+        if (awardZRoboGems(15, key)) {
+          toast.success('+15 Gems — Clean Z Circuit simulation!');
+        }
+      }
       return evaluateSimulationTick(
         projectRef.current,
         graphRef.current,
